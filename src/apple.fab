@@ -151,212 +151,202 @@ answer 'apple:http/cleanup_complete' (CleanupHttpReq req) external → void
 
 @ public
 fn home_dir() → string {
-    return call 'apple:os/home_dir' ↦ string ⊥ ""
+    return call 'apple:os/home_dir' ⊥ ""
 }
 
 @ public
 fn env(string name) → string ∪ none {
-    let list<string> box ← call 'apple:os/env' (name) ↦ list<string> ⊥ []
+    let list<string> box ← call 'apple:os/env' (name) ⊥ []
     return box.get(0)
 }
 
 @ public
 fn log(string msg) → void {
-    do { return call 'apple:os/log' (msg) ↦ void } catch err {}
+    call 'apple:os/log' (msg) ⊥ pass
 }
 
 @ public
 fn read_text(string path) → string ∪ none {
-    let list<string> box ← call 'apple:fs/read_text' (path) ↦ list<string> ⊥ []
+    let list<string> box ← call 'apple:fs/read_text' (path) ⊥ []
     return box.get(0)
 }
 
 @ public
 fn defaults_get_bool(string key) → bool {
-    return call 'apple:defaults/get_bool' (key) ↦ bool ⊥ false
+    return call 'apple:defaults/get_bool' (key) ⊥ false
 }
 
 @ public
 fn defaults_set_bool(string key, bool value) → void {
-    let DefaultsBoolSet req ← DefaultsBoolSet { key ← key, value ← value }
-    do { return call 'apple:defaults/set_bool' (req) ↦ void } catch err {}
+    call 'apple:defaults/set_bool' (DefaultsBoolSet { key ← key, value ← value }) ⊥ pass
 }
 
 @ public
 fn debug_begin_trail() → string ∪ none {
-    let list<string> box ← call 'apple:debug/begin_trail' ↦ list<string> ⊥ []
+    let list<string> box ← call 'apple:debug/begin_trail' ⊥ []
     return box.get(0)
 }
 
 @ public
 fn debug_write_text(string stamp, string name, string text) → void {
-    let DebugWriteText req ← DebugWriteText { stamp ← stamp, name ← name, text ← text }
-    do { return call 'apple:debug/write_text' (req) ↦ void } catch err {}
+    call 'apple:debug/write_text' (DebugWriteText { stamp ← stamp, name ← name, text ← text }) ⊥ pass
 }
 
 @ public
 fn debug_write_bytes(string stamp, string name, list<u8> data) → void {
-    let DebugWriteBytes req ← DebugWriteBytes { stamp ← stamp, name ← name, data ← data }
-    do { return call 'apple:debug/write_bytes' (req) ↦ void } catch err {}
+    call 'apple:debug/write_bytes' (DebugWriteBytes { stamp ← stamp, name ← name, data ← data }) ⊥ pass
 }
 
 @ public
 fn prompt_accessibility() → void {
-    do { return call 'apple:permissions/prompt_accessibility' ↦ void } catch err {}
+    call 'apple:permissions/prompt_accessibility' ⊥ pass
 }
 
 @ public
 fn request_microphone() → void {
-    do { return call 'apple:permissions/request_microphone' ↦ void } catch err {}
+    call 'apple:permissions/request_microphone' ⊥ pass
 }
 
 @ public
 fn request_speech() → void {
-    do { return call 'apple:permissions/request_speech' ↦ void } catch err {}
+    call 'apple:permissions/request_speech' ⊥ pass
 }
 
 @ public
 fn arm_modifier_monitor() → bool {
-    return call 'apple:input/arm_modifier_monitor' ↦ bool ⊥ false
+    return call 'apple:input/arm_modifier_monitor' ⊥ false
 }
 
 @ public
 fn modifier_flags() → int {
-    return call 'apple:input/modifier_flags' ↦ int ⊥ 0
+    return call 'apple:input/modifier_flags' ⊥ 0
 }
 
 @ public
 fn audio_record_start() → string ∪ none {
-    let list<string> err_box ← call 'apple:audio/record_start' ↦ list<string> ⊥ []
+    let list<string> err_box ← call 'apple:audio/record_start' ⊥ []
     return err_box.get(0)
 }
 
 @ public
 fn audio_record_stop() → list<int> {
-    return call 'apple:audio/record_stop' ↦ list<int> ⊥ []
+    return call 'apple:audio/record_stop' ⊥ []
 }
 
 @ public
 fn audio_record_cancel() → void {
-    do { return call 'apple:audio/record_cancel' ↦ void } catch err {}
+    call 'apple:audio/record_cancel' ⊥ pass
 }
 
 @ public
 fn audio_duck() → void {
-    do { return call 'apple:audio/duck' ↦ void } catch err {}
+    call 'apple:audio/duck' ⊥ pass
 }
 
 @ public
 fn audio_restore() → void {
-    do { return call 'apple:audio/restore' ↦ void } catch err {}
+    call 'apple:audio/restore' ⊥ pass
 }
 
 @ public
 fn audio_restore_now() → void {
-    do { return call 'apple:audio/restore_now' ↦ void } catch err {}
+    call 'apple:audio/restore_now' ⊥ pass
 }
 
 @ public
 fn pasteboard_set_text(string text) → void {
-    do { return call 'apple:pasteboard/set_text' (text) ↦ void } catch err {}
+    call 'apple:pasteboard/set_text' (text) ⊥ pass
 }
 
 @ public
 fn pasteboard_paste(string text) → bool {
-    return call 'apple:pasteboard/paste' (text) ↦ bool ⊥ false
+    return call 'apple:pasteboard/paste' (text) ⊥ false
 }
 
 @ public
 fn set_policy(string policy) → void {
-    do { return call 'apple:app/set_policy' (policy) ↦ void } catch err {}
+    call 'apple:app/set_policy' (policy) ⊥ pass
 }
 
 @ public
 fn start_timer(string name, f64 interval_secs) → void {
-    let TimerStart req ← TimerStart { name ← name, interval_secs ← interval_secs }
-    do { return call 'apple:app/start_timer' (req) ↦ void } catch err {}
+    call 'apple:app/start_timer' (TimerStart { name ← name, interval_secs ← interval_secs }) ⊥ pass
 }
 
 @ public
 fn stop_timer(string name) → void {
-    do { return call 'apple:app/stop_timer' (name) ↦ void } catch err {}
+    call 'apple:app/stop_timer' (name) ⊥ pass
 }
 
 @ public
 fn quit() → void {
-    do { return call 'apple:app/quit' ↦ void } catch err {}
+    call 'apple:app/quit' ⊥ pass
 }
 
 @ public
 fn set_symbol(string symbol) → void {
-    do { return call 'apple:macos/menubar/set_symbol' (symbol) ↦ void } catch err {}
+    call 'apple:macos/menubar/set_symbol' (symbol) ⊥ pass
 }
 
 @ public
 fn set_status(string style, string title, string detail) → void {
-    let StatusCard card ← StatusCard { style ← style, title ← title, detail ← detail }
-    do { return call 'apple:macos/menubar/set_status' (card) ↦ void } catch err {}
+    call 'apple:macos/menubar/set_status' (StatusCard { style ← style, title ← title, detail ← detail }) ⊥ pass
 }
 
 @ public
 fn set_menu(list<string> recent, bool two_pass) → void {
-    let MenuState menu ← MenuState { recent ← recent, two_pass ← two_pass }
-    do { return call 'apple:macos/menubar/set_menu' (menu) ↦ void } catch err {}
+    call 'apple:macos/menubar/set_menu' (MenuState { recent ← recent, two_pass ← two_pass }) ⊥ pass
 }
 
 @ public
 fn overlay_show(string mode, string text) → void {
-    let OverlayReq req ← OverlayReq { mode ← mode, text ← text }
-    do { return call 'apple:macos/overlay/show' (req) ↦ void } catch err {}
+    call 'apple:macos/overlay/show' (OverlayReq { mode ← mode, text ← text }) ⊥ pass
 }
 
 @ public
 fn overlay_level(f64 level) → void {
-    do { return call 'apple:macos/overlay/level' (level) ↦ void } catch err {}
+    call 'apple:macos/overlay/level' (level) ⊥ pass
 }
 
 @ public
 fn overlay_dismiss() → void {
-    do { return call 'apple:macos/overlay/dismiss' ↦ void } catch err {}
+    call 'apple:macos/overlay/dismiss' ⊥ pass
 }
 
 @ public
 fn speech_configure(string language, string cleanup_url, string cleanup_name, string cleanup_effort, bool cleanup_enabled) → void {
-    let SpeechConfigReq req ← SpeechConfigReq {
+    call 'apple:speech/configure' (SpeechConfigReq {
         language ← language,
         cleanup_url ← cleanup_url,
         cleanup_name ← cleanup_name,
         cleanup_effort ← cleanup_effort,
         cleanup_enabled ← cleanup_enabled
-    }
-    do { return call 'apple:speech/configure' (req) ↦ void } catch err {}
+    }) ⊥ pass
 }
 
 @ public
 fn speech_request_status() → void {
-    do { return call 'apple:speech/request_status' ↦ void } catch err {}
+    call 'apple:speech/request_status' ⊥ pass
 }
 
 @ public
 fn speech_recognize(int session, string language, list<u8> wav) → void {
-    let RecognizeReq req ← RecognizeReq { session ← session, language ← language, wav ← wav }
-    do { return call 'apple:speech/recognize' (req) ↦ void } catch err {}
+    call 'apple:speech/recognize' (RecognizeReq { session ← session, language ← language, wav ← wav }) ⊥ pass
 }
 
 @ public
 fn speech_cancel() → void {
-    do { return call 'apple:speech/cancel' ↦ void } catch err {}
+    call 'apple:speech/cancel' ⊥ pass
 }
 
 @ public
 fn http_cleanup_complete(int session, int chunk_index, string url, string model_name, string reasoning_effort, list<ChatMsg> messages) → void {
-    let CleanupHttpReq req ← CleanupHttpReq {
+    call 'apple:http/cleanup_complete' (CleanupHttpReq {
         session ← session,
         chunk_index ← chunk_index,
         url ← url,
         model_name ← model_name,
         reasoning_effort ← reasoning_effort,
         messages ← messages
-    }
-    do { return call 'apple:http/cleanup_complete' (req) ↦ void } catch err {}
+    }) ⊥ pass
 }

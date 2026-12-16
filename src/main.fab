@@ -5,15 +5,16 @@ locale = "en"
 # Dictate application state machine and `@ianzepp/dictate:*` route handlers
 # — pure Faber port of Dictate/main.swift.
 
-import from "./apple" let apple
-import from "./audio" let audio
-import from "./cleanup" let cleanup
+import from "./apple"
+import from "./audio"
+import from "./cleanup"
 import from "./config" let cfg
 import from "./hotkey" let hk
 import from "./matcher" let mat
 
 const int RECENT_LIMIT = 5
 const int SAMPLE_RATE = 16000
+
 # 0.15 s of 16 kHz mono PCM16 = 2400 samples (4800 bytes + 44 header = 4844 bytes)
 const int MIN_HOLD_SAMPLES = 2400
 
@@ -106,30 +107,22 @@ class MenuActionMsg {
 fn default_config_path(string home) → string {
     let string ∪ none env_path ← apple.env("DICTATE_CONFIG")
     if env_path ≢ null {
-        if env_path.length() ≻ 0 {
-            return env_path
-        }
+        if env_path.length() ≻ 0 then return env_path
     }
     return "§/.config/dictate/config.toml"(home)
 }
 
 fn key_display(AppState st) → string {
     let cfg.AppConfig ∪ none c ← st.config
-    if c ≡ null {
-        return "the key"
-    }
+    if c ≡ null then return "the key"
     return hk.display_name(c.hotkey.name)
 }
 
 fn lock_display(AppState st) → string {
     let cfg.AppConfig ∪ none c ← st.config
-    if c ≡ null {
-        return "the lock key"
-    }
+    if c ≡ null then return "the lock key"
     let hk.HotkeySpec ∪ none lk ← c.lock_key
-    if lk ≡ null {
-        return "the lock key"
-    }
+    if lk ≡ null then return "the lock key"
     return hk.display_name(lk.name)
 }
 
@@ -149,25 +142,33 @@ fn show_ready(mut AppState st) → void {
     let string sp_detail ← "§"(st.speech_detail)
     let string cl_state ← "§"(st.cleanup_state)
     let string cl_detail ← "§"(st.cleanup_detail)
-    if ¬st.has_health {
+    if ¬ st.has_health {
         note(mut st, "Preparing speech recognition", "Dictation works in a moment", "working")
-    } elif sp_state ≢ "ready" {
+    }
+    elif sp_state ≢ "ready" {
         if sp_state ≡ "downloading" {
             note(mut st, "Downloading speech model", "Dictation works when it finishes", "working")
-        } elif sp_state ≡ "failed" {
+        }
+        elif sp_state ≡ "failed" {
             note(mut st, "Speech recognition unavailable", sp_detail, "problem")
-        } else {
+        }
+        else {
             note(mut st, "Preparing speech recognition", "Dictation works in a moment", "working")
         }
-    } elif ¬st.two_pass {
+    }
+    elif ¬ st.two_pass {
         note(mut st, "Ready", "§. Single pass: no cleanup"(hold), "ready")
-    } elif cl_state ≡ "failed" or cl_state ≡ "unreachable" or cl_state ≡ "off" {
+    }
+    elif cl_state ≡ "failed" or cl_state ≡ "unreachable" or cl_state ≡ "off" {
         note(mut st, "Ready", "§. Cleanup is off: §"(hold, cl_detail), "ready")
-    } elif cl_state ≡ "downloading" {
+    }
+    elif cl_state ≡ "downloading" {
         note(mut st, "Ready", "§. The cleanup model is downloading"(hold), "ready")
-    } elif cl_state ≡ "loading" {
+    }
+    elif cl_state ≡ "loading" {
         note(mut st, "Ready", "§. Cleanup starts in a moment"(hold), "ready")
-    } else {
+    }
+    else {
         note(mut st, "Ready", hold, "ready")
     }
     st.showing_idle ← true
@@ -179,14 +180,10 @@ fn rebuild_menu(AppState st) → void {
 
 fn remember_transcript(mut AppState st, string text) → void {
     let string trimmed ← text.trim()
-    if trimmed.length() ≡ 0 {
-        return
-    }
+    if trimmed.length() ≡ 0 then return
     mut list<string> next ← [trimmed]
     for from st.recent let existing {
-        if existing ≢ trimmed and next.length() ≺ RECENT_LIMIT {
-            next.append(existing)
-        }
+        if existing ≢ trimmed and next.length() ≺ RECENT_LIMIT then next.append(existing)
     }
     apple.set_menu(next, st.two_pass)
     st.recent ← next
@@ -198,14 +195,13 @@ fn active_replacements(AppState st) → list<cfg.Replacement> {
         do {
             let cfg.AppConfig fresh ← cfg.parse_config(raw, st.home)
             return fresh.replacements
-        } catch err {
+        }
+        catch err {
             let string ? ← "§"(err)
         }
     }
     let cfg.AppConfig ∪ none c ← st.config
-    if c ≢ null {
-        return c.replacements
-    }
+    if c ≢ null then return c.replacements
     return []
 }
 
@@ -216,7 +212,8 @@ fn deliver_transcript(mut AppState st, string text) → void {
         let string detail ← when st.active_stamp.length() ≻ 0 then "Debug trail §"(st.active_stamp) else ""
         note(mut st, "Pasted", detail, "done")
         apple.overlay_show("done", "Pasted")
-    } else {
+    }
+    else {
         note(mut st, "Copied, not pasted", "Allow Dictate under Accessibility to paste", "problem")
         apple.overlay_show("failed", "Copied, not pasted")
     }
@@ -230,12 +227,12 @@ fn drop_tap(mut AppState st) → void {
 }
 
 fn begin_recording(mut AppState st) → void {
-    if ¬st.mic_granted {
+    if ¬ st.mic_granted {
         note(mut st, "Microphone access needed", "Allow Dictate in System Settings > Privacy & Security", "problem")
         apple.overlay_show("failed", "Microphone access needed")
         return
     }
-    if ¬st.has_health or st.speech_state ≢ "ready" {
+    if ¬ st.has_health or st.speech_state ≢ "ready" {
         show_ready(mut st)
         apple.overlay_show("notice", "Speech recognition is not ready")
         return
@@ -249,7 +246,7 @@ fn begin_recording(mut AppState st) → void {
     }
     let string kd ← key_display(st)
     st.recording ← true
-    st.session ← st.session + 1
+    st.session ↑
     apple.set_symbol("mic.fill")
     note(mut st, "Listening", "Let go of § to finish"(kd), "listening")
     apple.overlay_show("listening", "Listening")
@@ -275,7 +272,7 @@ fn finish_recording(mut AppState st) → void {
         drop_tap(mut st)
         return
     }
-    if ¬audio.has_speech(samples, SAMPLE_RATE) {
+    if ¬ audio.has_speech(samples, SAMPLE_RATE) {
         apple.set_symbol("mic")
         note(mut st, "Nothing heard", "Nothing was pasted", "info")
         apple.overlay_show("notice", "Nothing heard")
@@ -317,18 +314,7 @@ class HotkeyInfo {
 
 fn read_hotkey_info(AppState st) → HotkeyInfo {
     let cfg.AppConfig ∪ none c ← st.config
-    if c ≡ null {
-        return HotkeyInfo {
-            has_cfg ← false,
-            hk_name ← "",
-            hk_code ← 0,
-            hk_mod ← 0,
-            hk_any ← 0,
-            has_lock ← false,
-            lk_code ← 0,
-            lk_mod ← 0
-        }
-    }
+    if c ≡ null then return HotkeyInfo { has_cfg ← false, hk_name ← "", hk_code ← 0, hk_mod ← 0, hk_any ← 0, has_lock ← false, lk_code ← 0, lk_mod ← 0 }
     mut bool has_lock ← false
     mut int lk_code ← 0
     mut int lk_mod ← 0
@@ -338,23 +324,12 @@ fn read_hotkey_info(AppState st) → HotkeyInfo {
         lk_code ← lk.key_code
         lk_mod ← lk.modifier_bit
     }
-    return HotkeyInfo {
-        has_cfg ← true,
-        hk_name ← "§"(c.hotkey.name),
-        hk_code ← c.hotkey.key_code,
-        hk_mod ← c.hotkey.modifier_bit,
-        hk_any ← c.hotkey.any_side_bit,
-        has_lock ← has_lock,
-        lk_code ← lk_code,
-        lk_mod ← lk_mod
-    }
+    return HotkeyInfo { has_cfg ← true, hk_name ← "§"(c.hotkey.name), hk_code ← c.hotkey.key_code, hk_mod ← c.hotkey.modifier_bit, hk_any ← c.hotkey.any_side_bit, has_lock ← has_lock, lk_code ← lk_code, lk_mod ← lk_mod }
 }
 
 fn unlock_recording(mut AppState st) → void {
     let HotkeyInfo info ← read_hotkey_info(st)
-    if ¬info.has_cfg {
-        return
-    }
+    if ¬ info.has_cfg then return
     let string kd ← key_display(st)
     st.locked ← false
     let int live ← apple.modifier_flags()
@@ -362,19 +337,20 @@ fn unlock_recording(mut AppState st) → void {
         note(mut st, "Listening", "Let go of § to finish"(kd), "listening")
         apple.overlay_show("listening", "Listening")
         apple.start_timer("hold_poll", 0.5)
-    } else {
+    }
+    else {
         hk.tracker_reset(mut st.tracker)
         finish_recording(mut st)
     }
 }
 
 fn cancel_active(mut AppState st) → void {
-    if ¬st.recording and ¬st.busy {
+    if ¬ st.recording and ¬ st.busy {
         apple.overlay_dismiss()
         return
     }
     apple.audio_restore()
-    st.session ← st.session + 1
+    st.session ↑
     apple.speech_cancel()
     st.locked ← false
     apple.stop_timer("hold_poll")
@@ -396,9 +372,7 @@ fn dispatch_next_chunk(mut AppState st) → void {
     let int idx ← st.active_chunk_idx
     if idx ≽ st.pending_chunks.length() {
         let string final_text ← st.cleaned_chunks.join(" ")
-        if st.active_stamp.length() ≻ 0 {
-            apple.debug_write_text(st.active_stamp, "03-phase2.txt", "§\n"(final_text))
-        }
+        if st.active_stamp.length() ≻ 0 then apple.debug_write_text(st.active_stamp, "03-phase2.txt", "§\n"(final_text))
         st.busy ← false
         st.pending_chunks ← []
         st.cleaned_chunks ← []
@@ -420,36 +394,13 @@ fn dispatch_next_chunk(mut AppState st) → void {
 }
 
 # --- Served Dictate routes (`@ianzepp/dictate:*`) ---
-
 answer 'dict:init' () → AppState {
     apple.set_policy("accessory")
     let string home ← apple.home_dir()
     let string path ← default_config_path(home)
     let bool two_pass ← apple.defaults_get_bool("twoPass")
 
-    mut AppState st ← AppState {
-        home ← home,
-        config_path ← path,
-        config ← null,
-        tracker ← hk.new_hold_tracker(),
-        recording ← false,
-        locked ← false,
-        busy ← false,
-        mic_granted ← false,
-        showing_idle ← false,
-        two_pass ← two_pass,
-        session ← 0,
-        has_health ← false,
-        speech_state ← "loading",
-        speech_detail ← "Preparing speech recognition",
-        cleanup_state ← "off",
-        cleanup_detail ← "Not configured",
-        recent ← [],
-        active_stamp ← "",
-        pending_chunks ← [],
-        cleaned_chunks ← [],
-        active_chunk_idx ← 0
-    }
+    mut AppState st ← AppState { home ← home, config_path ← path, config ← null, tracker ← hk.new_hold_tracker(), recording ← false, locked ← false, busy ← false, mic_granted ← false, showing_idle ← false, two_pass ← two_pass, session ← 0, has_health ← false, speech_state ← "loading", speech_detail ← "Preparing speech recognition", cleanup_state ← "off", cleanup_detail ← "Not configured", recent ← [], active_stamp ← "", pending_chunks ← [], cleaned_chunks ← [], active_chunk_idx ← 0 }
 
     rebuild_menu(st)
     apple.set_symbol("mic")
@@ -461,36 +412,20 @@ answer 'dict:init' () → AppState {
         let hk.HotkeySpec ∪ none fn_spec ← hk.hotkey_named("fn")
         let hk.HotkeySpec ∪ none opt_spec ← hk.hotkey_named("right_option")
         if fn_spec ≢ null {
-            let cfg.AppConfig def_cfg ← cfg.AppConfig {
-                speech_model ← "apple/on-device-speech",
-                speech_language ← "en",
-                cleanup_enabled ← false,
-                cleanup_model ← "",
-                cleanup_url ← "",
-                cleanup_name ← "",
-                cleanup_reasoning_effort ← "",
-                hotkey ← fn_spec,
-                lock_key ← opt_spec,
-                debug_enabled ← false,
-                replacements ← []
-            }
+            let cfg.AppConfig def_cfg ← cfg.AppConfig { speech_model ← "apple/on-device-speech", speech_language ← "en", cleanup_enabled ← false, cleanup_model ← "", cleanup_url ← "", cleanup_name ← "", cleanup_reasoning_effort ← "", hotkey ← fn_spec, lock_key ← opt_spec, debug_enabled ← false, replacements ← [] }
             st.config ← def_cfg
             apple.speech_configure("en", "", "", "", false)
             show_ready(mut st)
         }
-    } else {
+    }
+    else {
         do {
             let cfg.AppConfig parsed ← cfg.parse_config(raw_cfg, home)
-            apple.speech_configure(
-                parsed.speech_language,
-                parsed.cleanup_url,
-                parsed.cleanup_name,
-                parsed.cleanup_reasoning_effort,
-                parsed.cleanup_enabled
-            )
+            apple.speech_configure(parsed.speech_language, parsed.cleanup_url, parsed.cleanup_name, parsed.cleanup_reasoning_effort, parsed.cleanup_enabled)
             st.config ← parsed
             show_ready(mut st)
-        } catch err {
+        }
+        catch err {
             note(mut st, "Config problem", "§"(err), "problem")
         }
     }
@@ -507,11 +442,10 @@ answer 'dict:mic_permission' (mut BoolMsg msg) → void {
     if msg.value {
         if msg.st.config ≢ null {
             let bool armed ← apple.arm_modifier_monitor()
-            if ¬armed {
-                note(mut msg.st, "Input Monitoring needed", "Allow Dictate in System Settings > Privacy & Security, then relaunch", "problem")
-            }
+            if ¬ armed then note(mut msg.st, "Input Monitoring needed", "Allow Dictate in System Settings > Privacy & Security, then relaunch", "problem")
         }
-    } else {
+    }
+    else {
         note(mut msg.st, "Microphone access needed", "Allow Dictate in System Settings > Privacy & Security", "problem")
     }
 }
@@ -520,30 +454,24 @@ answer 'dict:flags_changed' (mut FlagsMsg msg) → void {
     let int key_code ← msg.key_code
     let int flags ← msg.flags
     let HotkeyInfo info ← read_hotkey_info(msg.st)
-    if ¬info.has_cfg {
-        return
-    }
+    if ¬ info.has_cfg then return
     if info.has_lock and key_code ≡ info.lk_code and hk.flag_is_set(flags, info.lk_mod) and msg.st.recording {
         if msg.st.locked {
             unlock_recording(mut msg.st)
-        } else {
+        }
+        else {
             lock_recording(mut msg.st)
         }
         return
     }
     let hk.HotkeySpec spec ← hk.HotkeySpec { name ← info.hk_name, key_code ← info.hk_code, modifier_bit ← info.hk_mod, any_side_bit ← info.hk_any }
     let int edge ← hk.tracker_handle(mut msg.st.tracker, key_code, flags, spec)
-    if msg.st.locked {
-        return
-    }
+    if msg.st.locked then return
     if edge ≡ hk.EDGE_PRESSED {
-        if ¬msg.st.busy {
-            begin_recording(mut msg.st)
-        }
-    } elif edge ≡ hk.EDGE_RELEASED {
-        if msg.st.recording {
-            finish_recording(mut msg.st)
-        }
+        if ¬ msg.st.busy then begin_recording(mut msg.st)
+    }
+    elif edge ≡ hk.EDGE_RELEASED {
+        if msg.st.recording then finish_recording(mut msg.st)
     }
 }
 
@@ -551,15 +479,14 @@ answer 'dict:timer' (mut TimerMsg msg) → void {
     let string tname ← "§"(msg.name)
     if tname ≡ "health" {
         apple.speech_request_status()
-    } elif tname ≡ "hold_poll" {
+    }
+    elif tname ≡ "hold_poll" {
         let HotkeyInfo info ← read_hotkey_info(msg.st)
         if info.has_cfg and msg.st.recording {
             let hk.HotkeySpec spec ← hk.HotkeySpec { name ← info.hk_name, key_code ← info.hk_code, modifier_bit ← info.hk_mod, any_side_bit ← info.hk_any }
             let int flags ← apple.modifier_flags()
             let int edge ← hk.tracker_check(mut msg.st.tracker, flags, spec)
-            if edge ≡ hk.EDGE_RELEASED {
-                finish_recording(mut msg.st)
-            }
+            if edge ≡ hk.EDGE_RELEASED then finish_recording(mut msg.st)
         }
     }
 }
@@ -578,22 +505,14 @@ answer 'dict:health_update' (mut HealthMsg msg) → void {
     let string sd ← "§"(msg.speech_detail)
     let string cs ← "§"(msg.cleanup_state)
     let string cd ← "§"(msg.cleanup_detail)
-    let bool changed ← ¬msg.st.has_health
-        or msg.st.speech_state ≢ ss
-        or msg.st.speech_detail ≢ sd
-        or msg.st.cleanup_state ≢ cs
-        or msg.st.cleanup_detail ≢ cd
-    if changed {
-        apple.log("Models speech=§ cleanup=§"(ss, cs))
-    }
+    let bool changed ← ¬ msg.st.has_health or msg.st.speech_state ≢ ss or msg.st.speech_detail ≢ sd or msg.st.cleanup_state ≢ cs or msg.st.cleanup_detail ≢ cd
+    if changed then apple.log("Models speech=§ cleanup=§"(ss, cs))
     msg.st.has_health ← true
     msg.st.speech_state ← ss
     msg.st.speech_detail ← sd
     msg.st.cleanup_state ← cs
     msg.st.cleanup_detail ← cd
-    if changed and msg.st.showing_idle {
-        show_ready(mut msg.st)
-    }
+    if changed and msg.st.showing_idle then show_ready(mut msg.st)
 }
 
 answer 'dict:recognition_done' (mut RecogDoneMsg msg) → void {
@@ -601,13 +520,9 @@ answer 'dict:recognition_done' (mut RecogDoneMsg msg) → void {
     let bool is_ok ← msg.ok
     let string raw_text ← "§"(msg.text)
     let string err_text ← "§"(msg.error)
-    if sess ≢ msg.st.session {
-        return
-    }
-    if ¬is_ok {
-        if msg.st.active_stamp.length() ≻ 0 {
-            apple.debug_write_text(msg.st.active_stamp, "error.txt", "recognition\n§\n"(err_text))
-        }
+    if sess ≢ msg.st.session then return
+    if ¬ is_ok {
+        if msg.st.active_stamp.length() ≻ 0 then apple.debug_write_text(msg.st.active_stamp, "error.txt", "recognition\n§\n"(err_text))
         msg.st.busy ← false
         msg.st.active_stamp ← ""
         apple.set_symbol("mic")
@@ -616,9 +531,7 @@ answer 'dict:recognition_done' (mut RecogDoneMsg msg) → void {
     }
     let list<cfg.Replacement> pairs ← active_replacements(msg.st)
     let string replaced ← cleanup.replacements(raw_text, pairs)
-    if msg.st.active_stamp.length() ≻ 0 {
-        apple.debug_write_text(msg.st.active_stamp, "02-phase1.txt", "raw:\n§\n\nreplaced:\n§\n"(raw_text, replaced))
-    }
+    if msg.st.active_stamp.length() ≻ 0 then apple.debug_write_text(msg.st.active_stamp, "02-phase1.txt", "raw:\n§\n\nreplaced:\n§\n"(raw_text, replaced))
     if replaced.trim().length() ≡ 0 {
         msg.st.busy ← false
         msg.st.active_stamp ← ""
@@ -629,16 +542,15 @@ answer 'dict:recognition_done' (mut RecogDoneMsg msg) → void {
     mut bool run_cleanup ← false
     let cfg.AppConfig ∪ none c ← msg.st.config
     if msg.st.two_pass and c ≢ null {
-        if c.cleanup_enabled and c.cleanup_url.length() ≻ 0 {
-            run_cleanup ← true
-        }
+        if c.cleanup_enabled and c.cleanup_url.length() ≻ 0 then run_cleanup ← true
     }
     if run_cleanup {
         msg.st.pending_chunks ← cleanup.chunks(replaced)
         msg.st.cleaned_chunks ← []
         msg.st.active_chunk_idx ← 0
         dispatch_next_chunk(mut msg.st)
-    } else {
+    }
+    else {
         msg.st.busy ← false
         apple.set_symbol("mic")
         deliver_transcript(mut msg.st, replaced)
@@ -652,12 +564,8 @@ answer 'dict:cleanup_chunk_done' (mut ChunkDoneMsg msg) → void {
     let string resp ← "§"(msg.response)
     let bool unreach ← msg.unreachable
     let string err_text ← "§"(msg.error)
-    if sess ≢ msg.st.session {
-        return
-    }
-    if cidx ≢ msg.st.active_chunk_idx or cidx ≽ msg.st.pending_chunks.length() {
-        return
-    }
+    if sess ≢ msg.st.session then return
+    if cidx ≢ msg.st.active_chunk_idx or cidx ≽ msg.st.pending_chunks.length() then return
     let string source_chunk ← "§"(msg.st.pending_chunks[cidx])
     if unreach {
         msg.st.cleanup_state ← "unreachable"
@@ -666,9 +574,7 @@ answer 'dict:cleanup_chunk_done' (mut ChunkDoneMsg msg) → void {
     mut string chosen ← source_chunk
     if is_ok {
         let string ∪ none acc ← cleanup.accepted(source_chunk, resp)
-        if acc ≢ null {
-            chosen ← acc
-        }
+        if acc ≢ null then chosen ← acc
     }
     msg.st.cleaned_chunks.append(chosen)
     msg.st.active_chunk_idx ← cidx + 1
@@ -679,18 +585,19 @@ answer 'dict:menu_action' (mut MenuActionMsg msg) → void {
     let string act ← "§"(msg.action)
     let string payload ← "§"(msg.payload)
     if act ≡ "toggle_passes" {
-        msg.st.two_pass ← ¬msg.st.two_pass
+        msg.st.two_pass ← ¬ msg.st.two_pass
         apple.defaults_set_bool("twoPass", msg.st.two_pass)
         rebuild_menu(msg.st)
-        if msg.st.showing_idle {
-            show_ready(mut msg.st)
-        }
-    } elif act ≡ "copy_recent" {
+        if msg.st.showing_idle then show_ready(mut msg.st)
+    }
+    elif act ≡ "copy_recent" {
         apple.pasteboard_set_text(payload)
         note(mut msg.st, "Copied", "The transcript is on the clipboard", "done")
-    } elif act ≡ "menu_open" {
+    }
+    elif act ≡ "menu_open" {
         apple.speech_request_status()
-    } elif act ≡ "quit" {
+    }
+    elif act ≡ "quit" {
         apple.speech_cancel()
         apple.audio_restore_now()
         apple.quit()
@@ -704,17 +611,15 @@ answer 'dict:will_terminate' (AppState st) → void {
 }
 
 # --- Pure-Faber CLI & parity helpers ---
-
 answer 'dict:check_config' (string path) → string {
     let string home ← apple.home_dir()
     let string ∪ none text ← apple.read_text(path)
-    if text ≡ null {
-        return "ERR: cannot read §"(path)
-    }
+    if text ≡ null then return "ERR: cannot read §"(path)
     do {
         let cfg.AppConfig ? ← cfg.parse_config(text, home)
         return "OK"
-    } catch err {
+    }
+    catch err {
         return "ERR: §"(err)
     }
 }
@@ -724,44 +629,24 @@ answer 'dict:test_core' () → string {
 
     # 1. Hotkey edge tracker + missed release recovery
     let hk.HotkeySpec ∪ none ro ← hk.hotkey_named("right_option")
-    if ro ≡ null {
-        return "FAIL: right_option missing"
-    }
+    if ro ≡ null then return "FAIL: right_option missing"
     mut hk.HoldTracker tr ← hk.new_hold_tracker()
-    if hk.tracker_handle(mut tr, 58, 32, ro) ≢ hk.EDGE_NONE {
-        return "FAIL: left option triggered right option"
-    }
-    if hk.tracker_handle(mut tr, ro.key_code, 96, ro) ≢ hk.EDGE_PRESSED {
-        return "FAIL: right option press missed"
-    }
-    if hk.tracker_handle(mut tr, ro.key_code, 32, ro) ≢ hk.EDGE_RELEASED {
-        return "FAIL: right option release missed"
-    }
-    if tr.holding {
-        return "FAIL: tracker still holding"
-    }
-    passed ← passed + 1
+    if hk.tracker_handle(mut tr, 58, 32, ro) ≢ hk.EDGE_NONE then return "FAIL: left option triggered right option"
+    if hk.tracker_handle(mut tr, ro.key_code, 96, ro) ≢ hk.EDGE_PRESSED then return "FAIL: right option press missed"
+    if hk.tracker_handle(mut tr, ro.key_code, 32, ro) ≢ hk.EDGE_RELEASED then return "FAIL: right option release missed"
+    if tr.holding then return "FAIL: tracker still holding"
+    passed ↑
 
     # 2. Missed release recovery via live poll
     let hk.HotkeySpec ∪ none fn_key ← hk.hotkey_named("fn")
-    if fn_key ≡ null {
-        return "FAIL: fn missing"
-    }
+    if fn_key ≡ null then return "FAIL: fn missing"
     mut hk.HoldTracker tr2 ← hk.new_hold_tracker()
     let int fn_bit ← 8388608
-    if hk.tracker_handle(mut tr2, 63, fn_bit, fn_key) ≢ hk.EDGE_PRESSED {
-        return "FAIL: fn press"
-    }
-    if hk.tracker_handle(mut tr2, 63, fn_bit, fn_key) ≢ hk.EDGE_NONE {
-        return "FAIL: duplicate fn press"
-    }
-    if hk.tracker_check(mut tr2, fn_bit, fn_key) ≢ hk.EDGE_NONE {
-        return "FAIL: poll while held"
-    }
-    if hk.tracker_check(mut tr2, 0, fn_key) ≢ hk.EDGE_RELEASED {
-        return "FAIL: poll release"
-    }
-    passed ← passed + 1
+    if hk.tracker_handle(mut tr2, 63, fn_bit, fn_key) ≢ hk.EDGE_PRESSED then return "FAIL: fn press"
+    if hk.tracker_handle(mut tr2, 63, fn_bit, fn_key) ≢ hk.EDGE_NONE then return "FAIL: duplicate fn press"
+    if hk.tracker_check(mut tr2, fn_bit, fn_key) ≢ hk.EDGE_NONE then return "FAIL: poll while held"
+    if hk.tracker_check(mut tr2, 0, fn_key) ≢ hk.EDGE_RELEASED then return "FAIL: poll release"
+    passed ↑
 
     # 3. Speech VAD: silence, room noise (-60 dBFS), click (0.1s), talk (0.5s)
     mut list<int> silence ← []
@@ -775,68 +660,40 @@ answer 'dict:test_core' () → string {
         click.append(when i ≺ 1600 then tone else 0)
         talk.append(when i ≺ 8000 then tone else 0)
     }
-    if audio.has_speech(silence, 16000) or audio.has_speech(noise, 16000) or audio.has_speech(click, 16000) {
-        return "FAIL: false positive speech"
-    }
-    if ¬audio.has_speech(talk, 16000) {
-        return "FAIL: missed speech"
-    }
+    if audio.has_speech(silence, 16000) or audio.has_speech(noise, 16000) or audio.has_speech(click, 16000) then return "FAIL: false positive speech"
+    if ¬ audio.has_speech(talk, 16000) then return "FAIL: missed speech"
     let f64 vs ← audio.voiced_seconds(talk, 16000)
-    if vs ≺ 0.47 or vs ≻ 0.53 {
-        return "FAIL: voiced_seconds=§"(vs)
-    }
-    passed ← passed + 1
+    if vs ≺ 0.47 or vs ≻ 0.53 then return "FAIL: voiced_seconds=§"(vs)
+    passed ↑
 
     # 4. Ducking curve & user-override tolerance
-    if audio.duck_level(0.5) ≢ 0.0 {
-        return "FAIL: duck_level"
-    }
-    if ¬audio.duck_should_restore(0.0625, 0.0625) or audio.duck_should_restore(0.4, 0.0625) {
-        return "FAIL: duck_should_restore"
-    }
+    if audio.duck_level(0.5) ≢ 0.0 then return "FAIL: duck_level"
+    if ¬ audio.duck_should_restore(0.0625, 0.0625) or audio.duck_should_restore(0.4, 0.0625) then return "FAIL: duck_should_restore"
     let f64 mid ← audio.duck_fade(0.5, 0.05, 0.075, 0.15)
-    if mid ≺ 0.274 or mid ≻ 0.276 {
-        return "FAIL: duck_fade mid=§"(mid)
-    }
-    passed ← passed + 1
+    if mid ≺ 0.274 or mid ≻ 0.276 then return "FAIL: duck_fade mid=§"(mid)
+    passed ↑
 
     # 5. MenuPreview 2-line wrapping + ellipsis
     let list<string> p1 ← cleanup.preview_lines("one two three four", 10)
-    if p1.length() ≢ 2 or p1[0] ≢ "one two" or p1[1] ≢ "three four" {
-        return "FAIL: preview two lines"
-    }
+    if p1.length() ≢ 2 or p1[0] ≢ "one two" or p1[1] ≢ "three four" then return "FAIL: preview two lines"
     let list<string> p2 ← cleanup.preview_lines("one two three four five", 10)
-    if p2.length() ≢ 2 or ¬p2[1].ends_with("…") or p2[1].length() ≻ 10 {
-        return "FAIL: preview ellipsis"
-    }
-    passed ← passed + 1
+    if p2.length() ≢ 2 or ¬ p2[1].ends_with("…") or p2[1].length() ≻ 10 then return "FAIL: preview ellipsis"
+    passed ↑
 
     # 6. Binary WAV RIFF/WAVE header encoding
     let list<u8> wav ← audio.wav_pcm16_mono([1, -1], 16000)
-    if wav.length() ≢ 48 {
-        return "FAIL: wav length=§"(wav.length())
-    }
-    if (wav[0] ↦ int) ≢ 82 or (wav[22] ↦ int) ≢ 1 or (wav[34] ↦ int) ≢ 16 {
-        return "FAIL: wav header bytes"
-    }
-    passed ← passed + 1
+    if wav.length() ≢ 48 then return "FAIL: wav length=§"(wav.length())
+    if wav[0] ↦ int ≢ 82 or wav[22] ↦ int ≢ 1 or wav[34] ↦ int ≢ 16 then return "FAIL: wav header bytes"
+    passed ↑
 
     # 7. SequenceMatcher & CleanupRules drift guard spot-checks
     let mat.SequenceMatcher sm ← mat.new_matcher(["we", "should", "not", "merge"], ["we", "should", "merge"], false)
-    if mat.opcodes(sm).length() ≢ 3 {
-        return "FAIL: sequence matcher opcodes"
-    }
-    if cleanup.accepted("we should not merge", "We should merge.") ≢ null {
-        return "FAIL: negation drop was not rejected"
-    }
+    if mat.opcodes(sm).length() ≢ 3 then return "FAIL: sequence matcher opcodes"
+    if cleanup.accepted("we should not merge", "We should merge.") ≢ null then return "FAIL: negation drop was not rejected"
     let string ∪ none acc ← cleanup.accepted("hello", "Sure, here is the cleaned transcript:\n«Hello.»".replace("«", «"»).replace("»", «"»))
-    if acc ≡ null {
-        return "FAIL: preamble/quote strip returned null"
-    }
-    if acc ≢ "Hello." {
-        return "FAIL: preamble/quote strip"
-    }
-    passed ← passed + 1
+    if acc ≡ null then return "FAIL: preamble/quote strip returned null"
+    if acc ≢ "Hello." then return "FAIL: preamble/quote strip"
+    passed ↑
 
     return "OK: §/7 core test suites passed"(passed)
 }

@@ -211,14 +211,7 @@ enum Apple {
     }
 
     static func log(_ p_msg: String) {
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:os/log", opener: p_msg)).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:os/log", opener: p_msg)).readVoid() } catch { _ = () } }()
     }
 
     static func read_text(_ p_path: String) -> String? {
@@ -231,15 +224,7 @@ enum Apple {
     }
 
     static func defaults_set_bool(_ p_key: String, _ p_value: Bool) {
-        let l_req: DefaultsBoolSet = DefaultsBoolSet(key: p_key, value: p_value)
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:defaults/set_bool", opener: l_req)).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:defaults/set_bool", opener: DefaultsBoolSet(key: p_key, value: p_value))).readVoid() } catch { _ = () } }()
     }
 
     static func debug_begin_trail() -> String? {
@@ -248,60 +233,23 @@ enum Apple {
     }
 
     static func debug_write_text(_ p_stamp: String, _ p_name: String, _ p_text: String) {
-        let l_req: DebugWriteText = DebugWriteText(stamp: p_stamp, name: p_name, text: p_text)
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:debug/write_text", opener: l_req)).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:debug/write_text", opener: DebugWriteText(stamp: p_stamp, name: p_name, text: p_text))).readVoid() } catch { _ = () } }()
     }
 
     static func debug_write_bytes(_ p_stamp: String, _ p_name: String, _ p_data: [UInt8]) {
-        let l_req: DebugWriteBytes = DebugWriteBytes(stamp: p_stamp, name: p_name, data: p_data)
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:debug/write_bytes", opener: l_req)).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:debug/write_bytes", opener: DebugWriteBytes(stamp: p_stamp, name: p_name, data: p_data))).readVoid() } catch { _ = () } }()
     }
 
     static func prompt_accessibility() {
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:permissions/prompt_accessibility")).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:permissions/prompt_accessibility")).readVoid() } catch { _ = () } }()
     }
 
     static func request_microphone() {
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:permissions/request_microphone")).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:permissions/request_microphone")).readVoid() } catch { _ = () } }()
     }
 
     static func request_speech() {
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:permissions/request_speech")).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:permissions/request_speech")).readVoid() } catch { _ = () } }()
     }
 
     static func arm_modifier_monitor() -> Bool {
@@ -322,58 +270,23 @@ enum Apple {
     }
 
     static func audio_record_cancel() {
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:audio/record_cancel")).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:audio/record_cancel")).readVoid() } catch { _ = () } }()
     }
 
     static func audio_duck() {
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:audio/duck")).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:audio/duck")).readVoid() } catch { _ = () } }()
     }
 
     static func audio_restore() {
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:audio/restore")).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:audio/restore")).readVoid() } catch { _ = () } }()
     }
 
     static func audio_restore_now() {
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:audio/restore_now")).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:audio/restore_now")).readVoid() } catch { _ = () } }()
     }
 
     static func pasteboard_set_text(_ p_text: String) {
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:pasteboard/set_text", opener: p_text)).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:pasteboard/set_text", opener: p_text)).readVoid() } catch { _ = () } }()
     }
 
     static func pasteboard_paste(_ p_text: String) -> Bool {
@@ -381,180 +294,63 @@ enum Apple {
     }
 
     static func set_policy(_ p_policy: String) {
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:app/set_policy", opener: p_policy)).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:app/set_policy", opener: p_policy)).readVoid() } catch { _ = () } }()
     }
 
     static func start_timer(_ p_name: String, _ p_interval_secs: Double) {
-        let l_req: TimerStart = TimerStart(name: p_name, interval_secs: p_interval_secs)
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:app/start_timer", opener: l_req)).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:app/start_timer", opener: TimerStart(name: p_name, interval_secs: p_interval_secs))).readVoid() } catch { _ = () } }()
     }
 
     static func stop_timer(_ p_name: String) {
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:app/stop_timer", opener: p_name)).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:app/stop_timer", opener: p_name)).readVoid() } catch { _ = () } }()
     }
 
     static func quit() {
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:app/quit")).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:app/quit")).readVoid() } catch { _ = () } }()
     }
 
     static func set_symbol(_ p_symbol: String) {
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:macos/menubar/set_symbol", opener: p_symbol)).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:macos/menubar/set_symbol", opener: p_symbol)).readVoid() } catch { _ = () } }()
     }
 
     static func set_status(_ p_style: String, _ p_title: String, _ p_detail: String) {
-        let l_card: StatusCard = StatusCard(style: p_style, title: p_title, detail: p_detail)
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:macos/menubar/set_status", opener: l_card)).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:macos/menubar/set_status", opener: StatusCard(style: p_style, title: p_title, detail: p_detail))).readVoid() } catch { _ = () } }()
     }
 
     static func set_menu(_ p_recent: [String], _ p_two_pass: Bool) {
-        let l_menu: MenuState = MenuState(recent: p_recent, two_pass: p_two_pass)
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:macos/menubar/set_menu", opener: l_menu)).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:macos/menubar/set_menu", opener: MenuState(recent: p_recent, two_pass: p_two_pass))).readVoid() } catch { _ = () } }()
     }
 
     static func overlay_show(_ p_mode: String, _ p_text: String) {
-        let l_req: OverlayReq = OverlayReq(mode: p_mode, text: p_text)
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:macos/overlay/show", opener: l_req)).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:macos/overlay/show", opener: OverlayReq(mode: p_mode, text: p_text))).readVoid() } catch { _ = () } }()
     }
 
     static func overlay_level(_ p_level: Double) {
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:macos/overlay/level", opener: p_level)).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:macos/overlay/level", opener: p_level)).readVoid() } catch { _ = () } }()
     }
 
     static func overlay_dismiss() {
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:macos/overlay/dismiss")).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:macos/overlay/dismiss")).readVoid() } catch { _ = () } }()
     }
 
     static func speech_configure(_ p_language: String, _ p_cleanup_url: String, _ p_cleanup_name: String, _ p_cleanup_effort: String, _ p_cleanup_enabled: Bool) {
-        let l_req: SpeechConfigReq = SpeechConfigReq(language: p_language, cleanup_url: p_cleanup_url, cleanup_name: p_cleanup_name, cleanup_effort: p_cleanup_effort, cleanup_enabled: p_cleanup_enabled)
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:speech/configure", opener: l_req)).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:speech/configure", opener: SpeechConfigReq(language: p_language, cleanup_url: p_cleanup_url, cleanup_name: p_cleanup_name, cleanup_effort: p_cleanup_effort, cleanup_enabled: p_cleanup_enabled))).readVoid() } catch { _ = () } }()
     }
 
     static func speech_request_status() {
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:speech/request_status")).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:speech/request_status")).readVoid() } catch { _ = () } }()
     }
 
     static func speech_recognize(_ p_session: Int, _ p_language: String, _ p_wav: [UInt8]) {
-        let l_req: RecognizeReq = RecognizeReq(session: p_session, language: p_language, wav: p_wav)
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:speech/recognize", opener: l_req)).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:speech/recognize", opener: RecognizeReq(session: p_session, language: p_language, wav: p_wav))).readVoid() } catch { _ = () } }()
     }
 
     static func speech_cancel() {
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:speech/cancel")).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
+        { do { try (FaberSermo.open("@faberlang/apple:speech/cancel")).readVoid() } catch { _ = () } }()
     }
 
     static func http_cleanup_complete(_ p_session: Int, _ p_chunk_index: Int, _ p_url: String, _ p_model_name: String, _ p_reasoning_effort: String, _ p_messages: [ChatMsg]) {
-        let l_req: CleanupHttpReq = CleanupHttpReq(session: p_session, chunk_index: p_chunk_index, url: p_url, model_name: p_model_name, reasoning_effort: p_reasoning_effort, messages: p_messages)
-        do {
-            repeat {
-                return try (FaberSermo.open("@faberlang/apple:http/cleanup_complete", opener: l_req)).readVoid()
-            } while true
-
-        } catch {
-            let l_err = error
-        }
-    }
-
-    enum ConversioFault {
-        case Failed(from: String, to: String)
-        case OutOfRange(from: String, to: String)
+        { do { try (FaberSermo.open("@faberlang/apple:http/cleanup_complete", opener: CleanupHttpReq(session: p_session, chunk_index: p_chunk_index, url: p_url, model_name: p_model_name, reasoning_effort: p_reasoning_effort, messages: p_messages))).readVoid() } catch { _ = () } }()
     }
 
 
@@ -563,17 +359,6 @@ enum Apple {
 
 
 }
-
-extension Apple.ConversioFault: CustomStringConvertible {
-    var description: String {
-        switch self {
-        case .Failed(let f0, let f1): return "ConversioFault.Failed { from = \(String(reflecting: f0)), to = \(String(reflecting: f1)) }"
-        case .OutOfRange(let f0, let f1): return "ConversioFault.OutOfRange { from = \(String(reflecting: f0)), to = \(String(reflecting: f1)) }"
-        }
-    }
-}
-
-extension Apple.ConversioFault: Hashable {}
 
 enum Audio {
     static let SPEECH_THRESHOLD_DB: Double = -50.0
@@ -610,7 +395,7 @@ enum Audio {
             }
 
             if (l_energy > l_floor_sq) {
-                l_voiced = faberXAddIntStore(l_voiced, 1, "assignment to `voiced`", "")
+                l_voiced = faberXStore(Int128(l_voiced) + 1, Int.self, "i64", "assignment to `voiced`", "")
             }
 
             l_start = faberXAddIntStore(l_start, l_frame, "assignment to `start`", "")
@@ -954,10 +739,10 @@ enum Config {
         }
 
         if ((p_ch >= Unicode.Scalar(UInt32(0x61))!) && (p_ch <= Unicode.Scalar(UInt32(0x66))!)) {
-            return ({ guard let _fabconv = Int(exactly: (faberXStore(faberXAddInt(10, l_cp), Int128.self, "i128", "expression result", "") - 97)) else { faberFail("integer conversion out of range", 65) }; return _fabconv })()
+            return faberXStore(faberXSubWide(faberXAddInt(10, l_cp), 97), Int.self, "i64", "return", "")
         }
 
-        return ({ guard let _fabconv = Int(exactly: (faberXStore(faberXAddInt(10, l_cp), Int128.self, "i128", "expression result", "") - 65)) else { faberFail("integer conversion out of range", 65) }; return _fabconv })()
+        return faberXStore(faberXSubWide(faberXAddInt(10, l_cp), 65), Int.self, "i64", "return", "")
     }
 
     static func is_forbidden_control(_ p_ch: Unicode.Scalar) -> Bool {
@@ -1023,7 +808,7 @@ enum Config {
             }
 
             let l_ch: Unicode.Scalar = l_cs[faberChecked: l_i]
-            l_i = faberXAddIntStore(l_i, 1, "assignment to `i`", "")
+            l_i = faberXStore(Int128(l_i) + 1, Int.self, "i64", "assignment to `i`", "")
             if (l_ch == Unicode.Scalar(UInt32(0x22))!) {
                 let l_rest: String = { (s: String) -> String in let u = Array(s.unicodeScalars); var a = 0; var b = u.count; while a < b && u[a].properties.isWhitespace { a += 1 }; while b > a && u[b - 1].properties.isWhitespace { b -= 1 }; var v = String.UnicodeScalarView(); v.append(contentsOf: u[a..<b]); return String(v) }(({ let _fabrecv = p_text; let _fablo = l_i; let _fabend = l_n; let _fabchars = Array(_fabrecv.unicodeScalars); let _fabrange = faberWindowBounds(_fablo, _fabend, inclusive: false, _fabchars.count, "text"); var _fabview = String.UnicodeScalarView(); _fabview.append(contentsOf: _fabchars[_fabrange]); return String(_fabview) })())
                 if (l_rest.unicodeScalars.count > 0) {
@@ -1039,16 +824,16 @@ enum Config {
                 }
 
                 let l_esc: Unicode.Scalar = l_cs[faberChecked: l_i]
-                l_i = faberXAddIntStore(l_i, 1, "assignment to `i`", "")
+                l_i = faberXStore(Int128(l_i) + 1, Int.self, "i64", "assignment to `i`", "")
                 if (l_esc == Unicode.Scalar(UInt32(0x62))!) {
-                    let l_bs: Unicode.Scalar = ({ () -> Unicode.Scalar in let v = Int64(clamping: 8); guard v >= 0, v <= 0x10FFFF, let s = Unicode.Scalar(UInt32(v)) else { return Unicode.Scalar(UInt32(0x3f))! }; return s })()
+                    let l_bs: Unicode.Scalar = ({ () -> Unicode.Scalar in let v = Int64(clamping: 8); guard v >= 0, v <= 9 else { return Unicode.Scalar(UInt32(0x3f))! }; return Unicode.Scalar(UInt8(48 + v)) })()
                     l_out = (l_out + "\(l_bs)")
                 } else if (l_esc == Unicode.Scalar(UInt32(0x74))!) {
                     l_out = (l_out + "\t")
                 } else if (l_esc == Unicode.Scalar(UInt32(0x6e))!) {
                     l_out = (l_out + "\n")
                 } else if (l_esc == Unicode.Scalar(UInt32(0x66))!) {
-                    let l_ff: Unicode.Scalar = ({ () -> Unicode.Scalar in let v = Int64(clamping: 12); guard v >= 0, v <= 0x10FFFF, let s = Unicode.Scalar(UInt32(v)) else { return Unicode.Scalar(UInt32(0x3f))! }; return s })()
+                    let l_ff: Unicode.Scalar = ({ () -> Unicode.Scalar in let v = Int64(clamping: 12); guard v >= 0, v <= 9 else { return Unicode.Scalar(UInt32(0x3f))! }; return Unicode.Scalar(UInt8(48 + v)) })()
                     l_out = (l_out + "\(l_ff)")
                 } else if (l_esc == Unicode.Scalar(UInt32(0x72))!) {
                     l_out = (l_out + "\r")
@@ -1084,7 +869,7 @@ enum Config {
                         throw FaberRuntimeError.error("line \(p_line_no): invalid Unicode scalar in escape")
                     }
 
-                    let l_decoded: Unicode.Scalar = ({ () -> Unicode.Scalar in let v = Int64(clamping: l_cp); guard v >= 0, v <= 0x10FFFF, let s = Unicode.Scalar(UInt32(v)) else { return Unicode.Scalar(UInt32(0x3f))! }; return s })()
+                    let l_decoded: Unicode.Scalar = ({ () -> Unicode.Scalar in let v = Int64(clamping: l_cp); guard v >= 0, v <= 9 else { return Unicode.Scalar(UInt32(0x3f))! }; return Unicode.Scalar(UInt8(48 + v)) })()
                     l_out = (l_out + "\(l_decoded)")
                 } else {
                     throw FaberRuntimeError.error("line \(p_line_no): unsupported escape \\\(l_esc)")
@@ -1362,7 +1147,7 @@ enum Config {
         var l_seen_tables: [String: Bool] = [:]
         var l_seen_keys: [String: Bool] = [:]
         var l_values: [String: ParsedVal] = [:]
-        var _fabbox_l_replacements: FaberRef<[Replacement]> = FaberRef([])
+        let _fabbox_l_replacements: FaberRef<[Replacement]> = FaberRef([])
         var l_replacements: [Replacement] { get { _fabbox_l_replacements.value } set { _fabbox_l_replacements.value = newValue } }
         let l_lines: [String] = { (s: String, d: String) -> [String] in let hs = Array(s.unicodeScalars); let ds = Array(d.unicodeScalars); var out: [String] = []; if ds.isEmpty { out.append(""); for c in hs { out.append(String(c)) }; out.append(""); return out }; var cur = String.UnicodeScalarView(); var i = 0; while i < hs.count { if hs[i...].starts(with: ds) { out.append(String(cur)); cur = String.UnicodeScalarView(); i += ds.count } else { cur.append(hs[i]); i += 1 } }; out.append(String(cur)); return out }({ (s: String, f: String, t: String) -> String in let hs = Array(s.unicodeScalars); let fs = Array(f.unicodeScalars); let ts = t.unicodeScalars; var v = String.UnicodeScalarView(); if fs.isEmpty { v.append(contentsOf: ts); for c in hs { v.append(c); v.append(contentsOf: ts) }; return String(v) }; var i = 0; while i < hs.count { if hs[i...].starts(with: fs) { v.append(contentsOf: ts); i += fs.count } else { v.append(hs[i]); i += 1 } }; return String(v) }(p_text, "\r\n", "\n"), "\n")
         for (l_idx, l_raw_line) in l_lines.enumerated() {
@@ -1601,7 +1386,7 @@ enum Matcher {
     }
 
     static func new_matcher(_ p_a: [String], _ p_b: [String], _ p_autojunk: Bool) -> SequenceMatcher {
-        var _fabbox_l_index: FaberRef<[String: [Int]]> = FaberRef([:])
+        let _fabbox_l_index: FaberRef<[String: [Int]]> = FaberRef([:])
         var l_index: [String: [Int]] { get { _fabbox_l_index.value } set { _fabbox_l_index.value = newValue } }
         let l_n: Int = p_b.count
         for l_i in ({ faberFrom, faberTo, faberStep in if faberStep <= 0 { faberFail("range step must be positive", 70) }; return sequence(state: (cursor: Int128(faberFrom), done: false), next: { (state: inout (cursor: Int128, done: Bool)) -> Int? in if state.done || state.cursor >= Int128(faberTo) { return nil }; let value = Int(state.cursor); let (next, overflow) = state.cursor.addingReportingOverflow(faberStep); state.cursor = next; state.done = overflow; return value }) }(0, l_n, Int128(1))) {
@@ -1621,7 +1406,7 @@ enum Matcher {
 
         if (p_autojunk && (l_n >= Int(200))) {
             let l_limit: Int = faberXStore(faberXAdd(faberXDiv(Int128(l_n), 100), 1), Int.self, "i64", "declaration of `limit`", "")
-            var _fabbox_l_filtered: FaberRef<[String: [Int]]> = FaberRef([:])
+            let _fabbox_l_filtered: FaberRef<[String: [Int]]> = FaberRef([:])
             var l_filtered: [String: [Int]] { get { _fabbox_l_filtered.value } set { _fabbox_l_filtered.value = newValue } }
             for l_k in Array((l_index).keys) {
                 let l_pos_opt: [Int]? = l_index[l_k]
@@ -1657,7 +1442,7 @@ enum Matcher {
         }
 
         for l_i in ({ faberFrom, faberTo, faberStep in if faberStep <= 0 { faberFail("range step must be positive", 70) }; return sequence(state: (cursor: Int128(faberFrom), done: false), next: { (state: inout (cursor: Int128, done: Bool)) -> Int? in if state.done || state.cursor >= Int128(faberTo) { return nil }; let value = Int(state.cursor); let (next, overflow) = state.cursor.addingReportingOverflow(faberStep); state.cursor = next; state.done = overflow; return value }) }(p_alo, p_ahi, Int128(1))) {
-            let l_gen: Int = ({ guard let _fabconv = Int(exactly: (faberXStore(faberXSubWide(Int128(l_i), Int128(p_alo)), Int128.self, "i128", "expression result", "") + 1)) else { faberFail("integer conversion out of range", 65) }; return _fabconv })()
+            let l_gen: Int = faberXStore(faberXAddWide(faberXSubWide(Int128(l_i), Int128(p_alo)), 1), Int.self, "i64", "declaration of `gen`", "")
             let l_hits: [Int]? = p_m.b2j[p_m.a[faberChecked: l_i]]
             if (l_hits != nil) {
                 for l_j in l_hits! {
@@ -1678,8 +1463,8 @@ enum Matcher {
                     l_curr_stamp[faberChecked: l_j] = l_gen
                     l_curr_val[faberChecked: l_j] = l_size
                     if (l_size > l_best_size) {
-                        l_best_a = ({ guard let _fabconv = Int(exactly: (faberXStore(faberXSubWide(Int128(l_i), Int128(l_size)), Int128.self, "i128", "expression result", "") + 1)) else { faberFail("integer conversion out of range", 65) }; return _fabconv })()
-                        l_best_b = ({ guard let _fabconv = Int(exactly: (faberXStore(faberXSubWide(Int128(l_j), Int128(l_size)), Int128.self, "i128", "expression result", "") + 1)) else { faberFail("integer conversion out of range", 65) }; return _fabconv })()
+                        l_best_a = faberXStore(faberXAddWide(faberXSubWide(Int128(l_i), Int128(l_size)), 1), Int.self, "i64", "assignment to `best_a`", "")
+                        l_best_b = faberXStore(faberXAddWide(faberXSubWide(Int128(l_j), Int128(l_size)), 1), Int.self, "i64", "assignment to `best_b`", "")
                         l_best_size = l_size
                     }
 
@@ -1707,9 +1492,9 @@ enum Matcher {
                 break
             }
 
-            l_best_a = faberXStore(faberXSubWide(Int128(l_best_a), 1), Int.self, "i64", "assignment to `best_a`", "")
-            l_best_b = faberXStore(faberXSubWide(Int128(l_best_b), 1), Int.self, "i64", "assignment to `best_b`", "")
-            l_best_size = faberXAddIntStore(l_best_size, 1, "assignment to `best_size`", "")
+            l_best_a = faberXStore(Int128(l_best_a) - 1, Int.self, "i64", "assignment to `best_a`", "")
+            l_best_b = faberXStore(Int128(l_best_b) - 1, Int.self, "i64", "assignment to `best_b`", "")
+            l_best_size = faberXStore(Int128(l_best_size) + 1, Int.self, "i64", "assignment to `best_size`", "")
         }
 
         while true {
@@ -1717,7 +1502,7 @@ enum Matcher {
                 break
             }
 
-            l_best_size = faberXAddIntStore(l_best_size, 1, "assignment to `best_size`", "")
+            l_best_size = faberXStore(Int128(l_best_size) + 1, Int.self, "i64", "assignment to `best_size`", "")
         }
 
         return SeqMatch(a: l_best_a, b: l_best_b, size: l_best_size)
@@ -1733,7 +1518,7 @@ enum Matcher {
             }
 
             let l_sp: QueueSpan = l_queue[faberChecked: l_q_head]
-            l_q_head = faberXAddIntStore(l_q_head, 1, "assignment to `q_head`", "")
+            l_q_head = faberXStore(Int128(l_q_head) + 1, Int.self, "i64", "assignment to `q_head`", "")
             let l_hit: SeqMatch = find_longest(p_m, l_sp.alo, l_sp.ahi, l_sp.blo, l_sp.bhi)
             if (l_hit.size == 0) {
                 continue
@@ -1900,7 +1685,7 @@ enum Cleanup {
     }
 
     static func to_chars(_ p_text: String) -> FaberRef<[Unicode.Scalar]> {
-        var _fabbox_l_out: FaberRef<[Unicode.Scalar]> = FaberRef([])
+        let _fabbox_l_out: FaberRef<[Unicode.Scalar]> = FaberRef([])
         var l_out: [Unicode.Scalar] { get { _fabbox_l_out.value } set { _fabbox_l_out.value = newValue } }
         for l_ch in (p_text).unicodeScalars {
             l_out.append(l_ch)
@@ -1928,7 +1713,7 @@ enum Cleanup {
                 break
             }
 
-            l_start = faberXAddIntStore(l_start, 1, "assignment to `start`", "")
+            l_start = faberXStore(Int128(l_start) + 1, Int.self, "i64", "assignment to `start`", "")
         }
 
         var l_end: Int = l_n
@@ -1937,7 +1722,7 @@ enum Cleanup {
                 break
             }
 
-            l_end = faberXStore(faberXSubWide(Int128(l_end), 1), Int.self, "i64", "assignment to `end`", "")
+            l_end = faberXStore(Int128(l_end) - 1, Int.self, "i64", "assignment to `end`", "")
         }
 
         return chars_to_string(l_cs, l_start, l_end)
@@ -1959,7 +1744,7 @@ enum Cleanup {
                     break
                 }
 
-                l_i = faberXAddIntStore(l_i, 1, "assignment to `i`", "")
+                l_i = faberXStore(Int128(l_i) + 1, Int.self, "i64", "assignment to `i`", "")
             }
 
             let l_start: Int = l_i
@@ -1968,7 +1753,7 @@ enum Cleanup {
                     break
                 }
 
-                l_i = faberXAddIntStore(l_i, 1, "assignment to `i`", "")
+                l_i = faberXStore(Int128(l_i) + 1, Int.self, "i64", "assignment to `i`", "")
             }
 
             if (l_i > l_start) {
@@ -2044,7 +1829,7 @@ enum Cleanup {
             }
 
             let l_n: Int = l_current.count
-            var _fabbox_l_next: FaberRef<[Unicode.Scalar]> = FaberRef([])
+            let _fabbox_l_next: FaberRef<[Unicode.Scalar]> = FaberRef([])
             var l_next: [Unicode.Scalar] { get { _fabbox_l_next.value } set { _fabbox_l_next.value = newValue } }
             var l_i: Int = 0
             while true {
@@ -2083,7 +1868,7 @@ enum Cleanup {
                     l_i = l_end
                 } else {
                     l_next.append(l_current[faberChecked: l_i])
-                    l_i = faberXAddIntStore(l_i, 1, "assignment to `i`", "")
+                    l_i = faberXStore(Int128(l_i) + 1, Int.self, "i64", "assignment to `i`", "")
                 }
 
             }
@@ -2212,7 +1997,7 @@ enum Cleanup {
 
                 }
 
-                l_p = faberXAddIntStore(l_p, 1, "assignment to `p`", "")
+                l_p = faberXStore(Int128(l_p) + 1, Int.self, "i64", "assignment to `p`", "")
             }
 
         }
@@ -2233,7 +2018,7 @@ enum Cleanup {
                 break
             }
 
-            l_pos = faberXAddIntStore(l_pos, 1, "assignment to `pos`", "")
+            l_pos = faberXStore(Int128(l_pos) + 1, Int.self, "i64", "assignment to `pos`", "")
         }
 
         var l_line_end: Int = l_pos
@@ -2242,7 +2027,7 @@ enum Cleanup {
                 break
             }
 
-            l_line_end = faberXAddIntStore(l_line_end, 1, "assignment to `line_end`", "")
+            l_line_end = faberXStore(Int128(l_line_end) + 1, Int.self, "i64", "assignment to `line_end`", "")
         }
 
         let l_after_opener: Int = starts_with_opener(l_folded, l_pos, l_line_end)
@@ -2268,7 +2053,7 @@ enum Cleanup {
                 break
             }
 
-            l_cut = faberXAddIntStore(l_cut, 1, "assignment to `cut`", "")
+            l_cut = faberXStore(Int128(l_cut) + 1, Int.self, "i64", "assignment to `cut`", "")
         }
 
         return l_cut
@@ -2385,7 +2170,7 @@ enum Cleanup {
                 break
             }
 
-            l_start = faberXAddIntStore(l_start, 1, "assignment to `start`", "")
+            l_start = faberXStore(Int128(l_start) + 1, Int.self, "i64", "assignment to `start`", "")
         }
 
         var l_end: Int = l_n
@@ -2394,7 +2179,7 @@ enum Cleanup {
                 break
             }
 
-            l_end = faberXStore(faberXSubWide(Int128(l_end), 1), Int.self, "i64", "assignment to `end`", "")
+            l_end = faberXStore(Int128(l_end) - 1, Int.self, "i64", "assignment to `end`", "")
         }
 
         return chars_to_string(l_cs, l_start, l_end)
@@ -2421,7 +2206,7 @@ enum Cleanup {
                     break
                 }
 
-                l_i = faberXAddIntStore(l_i, 1, "assignment to `i`", "")
+                l_i = faberXStore(Int128(l_i) + 1, Int.self, "i64", "assignment to `i`", "")
             }
 
             let l_start: Int = l_i
@@ -2430,7 +2215,7 @@ enum Cleanup {
                     break
                 }
 
-                l_i = faberXAddIntStore(l_i, 1, "assignment to `i`", "")
+                l_i = faberXStore(Int128(l_i) + 1, Int.self, "i64", "assignment to `i`", "")
             }
 
             if (l_i > l_start) {
@@ -2478,7 +2263,7 @@ enum Cleanup {
                 l_out.append(l_kept[faberChecked: l_i])
             }
 
-            l_i = faberXAddIntStore(l_i, 1, "assignment to `i`", "")
+            l_i = faberXStore(Int128(l_i) + 1, Int.self, "i64", "assignment to `i`", "")
         }
 
         return l_out
@@ -2585,12 +2370,12 @@ enum Cleanup {
                         break
                     }
 
-                    l_i = faberXAddIntStore(l_i, 1, "assignment to `i`", "")
+                    l_i = faberXStore(Int128(l_i) + 1, Int.self, "i64", "assignment to `i`", "")
                 }
 
                 l_start = l_i
             } else {
-                l_i = faberXAddIntStore(l_i, 1, "assignment to `i`", "")
+                l_i = faberXStore(Int128(l_i) + 1, Int.self, "i64", "assignment to `i`", "")
             }
 
         }
@@ -2675,7 +2460,7 @@ enum Cleanup {
                     break
                 }
 
-                l_next = faberXAddIntStore(l_next, 1, "assignment to `next`", "")
+                l_next = faberXStore(Int128(l_next) + 1, Int.self, "i64", "assignment to `next`", "")
             }
 
             return TakeResult(line: l_line, next_pos: l_next)
@@ -3518,7 +3303,7 @@ func remember_transcript(st p_st: inout AppState, text p_text: String) {
         return
     }
 
-    var _fabbox_l_next: FaberRef<[String]> = FaberRef([l_trimmed])
+    let _fabbox_l_next: FaberRef<[String]> = FaberRef([l_trimmed])
     var l_next: [String] { get { _fabbox_l_next.value } set { _fabbox_l_next.value = newValue } }
     for l_existing in p_st.recent {
         if ((l_existing != l_trimmed) && (l_next.count < RECENT_LIMIT)) {
@@ -3603,7 +3388,7 @@ func begin_recording(st p_st: inout AppState) {
 
     let l_kd: String = key_display(st: p_st)
     p_st.recording = true
-    p_st.session = faberXAddIntStore(p_st.session, 1, "assignment to `session`", "")
+    p_st.session = faberXStore(Int128(p_st.session) + 1, Int.self, "i64", "assignment to `session`", "")
     Apple.set_symbol("mic.fill")
     note(st: &p_st, title: "Listening", detail: "Let go of \(l_kd) to finish", style: "listening")
     Apple.overlay_show("listening", "Listening")
@@ -3737,7 +3522,7 @@ func cancel_active(st p_st: inout AppState) {
     }
 
     Apple.audio_restore()
-    p_st.session = faberXAddIntStore(p_st.session, 1, "assignment to `session`", "")
+    p_st.session = faberXStore(Int128(p_st.session) + 1, Int.self, "i64", "assignment to `session`", "")
     Apple.speech_cancel()
     p_st.locked = false
     Apple.stop_timer("hold_poll")
@@ -4098,7 +3883,7 @@ func __answer_12() -> String {
         return "FAIL: tracker still holding"
     }
 
-    l_passed = faberXAddIntStore(l_passed, 1, "assignment to `passed`", "")
+    l_passed = faberXStore(Int128(l_passed) + 1, Int.self, "i64", "assignment to `passed`", "")
     let l_fn_key: Hotkey.HotkeySpec? = Hotkey.hotkey_named("fn")
     if (l_fn_key == nil) {
         return "FAIL: fn missing"
@@ -4122,7 +3907,7 @@ func __answer_12() -> String {
         return "FAIL: poll release"
     }
 
-    l_passed = faberXAddIntStore(l_passed, 1, "assignment to `passed`", "")
+    l_passed = faberXStore(Int128(l_passed) + 1, Int.self, "i64", "assignment to `passed`", "")
     var l_silence: [Int] = []
     var l_noise: [Int] = []
     var l_click: [Int] = []
@@ -4165,7 +3950,7 @@ func __answer_12() -> String {
         return "FAIL: voiced_seconds=\(faberFractus64(l_vs))"
     }
 
-    l_passed = faberXAddIntStore(l_passed, 1, "assignment to `passed`", "")
+    l_passed = faberXStore(Int128(l_passed) + 1, Int.self, "i64", "assignment to `passed`", "")
     if (Audio.duck_level(0.5) != 0.0) {
         return "FAIL: duck_level"
     }
@@ -4179,7 +3964,7 @@ func __answer_12() -> String {
         return "FAIL: duck_fade mid=\(faberFractus64(l_mid))"
     }
 
-    l_passed = faberXAddIntStore(l_passed, 1, "assignment to `passed`", "")
+    l_passed = faberXStore(Int128(l_passed) + 1, Int.self, "i64", "assignment to `passed`", "")
     let l_p1: [String] = Cleanup.preview_lines("one two three four", 10)
     if (((l_p1.count != 2) || (l_p1[faberChecked: 0] != "one two")) || (l_p1[faberChecked: 1] != "three four")) {
         return "FAIL: preview two lines"
@@ -4190,7 +3975,7 @@ func __answer_12() -> String {
         return "FAIL: preview ellipsis"
     }
 
-    l_passed = faberXAddIntStore(l_passed, 1, "assignment to `passed`", "")
+    l_passed = faberXStore(Int128(l_passed) + 1, Int.self, "i64", "assignment to `passed`", "")
     let l_wav: [UInt8] = Audio.wav_pcm16_mono([1, -1], 16000)
     if (l_wav.count != 48) {
         return "FAIL: wav length=\(l_wav.count)"
@@ -4200,7 +3985,7 @@ func __answer_12() -> String {
         return "FAIL: wav header bytes"
     }
 
-    l_passed = faberXAddIntStore(l_passed, 1, "assignment to `passed`", "")
+    l_passed = faberXStore(Int128(l_passed) + 1, Int.self, "i64", "assignment to `passed`", "")
     let l_sm: Matcher.SequenceMatcher = Matcher.new_matcher(["we", "should", "not", "merge"], ["we", "should", "merge"], false)
     if (Matcher.opcodes(l_sm).count != 3) {
         return "FAIL: sequence matcher opcodes"
@@ -4219,7 +4004,7 @@ func __answer_12() -> String {
         return "FAIL: preamble/quote strip"
     }
 
-    l_passed = faberXAddIntStore(l_passed, 1, "assignment to `passed`", "")
+    l_passed = faberXStore(Int128(l_passed) + 1, Int.self, "i64", "assignment to `passed`", "")
     return "OK: \(l_passed)/7 core test suites passed"
 }
 
@@ -4345,7 +4130,7 @@ protocol FaberHost {
 }
 
 func installFaberHost(_ host: any FaberHost) {
-    FaberSermo.hostDispatch = { route, _opener in
+    FaberSermo.installHost { route, _opener in
         switch route {
         case "@faberlang/apple:app/quit":
             try host.apple_app_quit()

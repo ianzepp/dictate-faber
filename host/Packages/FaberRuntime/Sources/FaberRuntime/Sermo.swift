@@ -11,6 +11,8 @@
 /// In the reverse direction (Host -> Faber), Swift hosts invoke Faber `answer`
 /// handlers via `FaberSermo.answer(_:opener:)`.
 
+import Foundation
+
 private protocol _FaberOptionalBox {
     var _faberIsNil: Bool { get }
 }
@@ -18,6 +20,51 @@ private protocol _FaberOptionalBox {
 extension Optional: _FaberOptionalBox {
     var _faberIsNil: Bool {
         self == nil
+    }
+}
+
+private final class _FaberSermoRegistry: @unchecked Sendable {
+    private let lock = NSLock()
+    private var routes: [String: FaberSermo.RouteHandler] = [:]
+    private var host: FaberSermo.HostDispatch?
+
+    func installRoutes(_ newRoutes: [String: FaberSermo.RouteHandler]) {
+        lock.lock()
+        defer { lock.unlock() }
+        for (route, handler) in newRoutes {
+            routes[route] = handler
+        }
+    }
+
+    func registerRoute(_ route: String, handler: @escaping FaberSermo.RouteHandler) {
+        lock.lock()
+        defer { lock.unlock() }
+        routes[route] = handler
+    }
+
+    func routeHandler(for route: String) -> FaberSermo.RouteHandler? {
+        lock.lock()
+        defer { lock.unlock() }
+        return routes[route]
+    }
+
+    func getHostDispatch() -> FaberSermo.HostDispatch? {
+        lock.lock()
+        defer { lock.unlock() }
+        return host
+    }
+
+    func setHostDispatch(_ dispatch: FaberSermo.HostDispatch?) {
+        lock.lock()
+        defer { lock.unlock() }
+        host = dispatch
+    }
+
+    func reset() {
+        lock.lock()
+        defer { lock.unlock() }
+        routes.removeAll()
+        host = nil
     }
 }
 
@@ -66,8 +113,12 @@ public final class FaberSermo {
     public typealias RouteHandler = (_ opener: Any?) throws -> Any?
     public typealias HostDispatch = (_ route: String, _ opener: Any?) throws -> Any?
 
-    private static var staticRoutes: [String: RouteHandler] = [:]
-    public static var hostDispatch: HostDispatch?
+    private static let registry = _FaberSermoRegistry()
+
+    public static var hostDispatch: HostDispatch? {
+        get { registry.getHostDispatch() }
+        set { registry.setHostDispatch(newValue) }
+    }
 
     public let route: String
     private var frames: [Any]
@@ -81,28 +132,30 @@ public final class FaberSermo {
         self.fault = fault
     }
 
+    /// Install or replace the Swift host dispatch hook in a Swift 6 concurrency-safe way.
+    public static func installHost(_ dispatch: HostDispatch?) {
+        registry.setHostDispatch(dispatch)
+    }
+
     /// Install or merge Faber-served `answer` route handlers.
     public static func installRoutes(_ routes: [String: RouteHandler]) {
-        for (route, handler) in routes {
-            staticRoutes[route] = handler
-        }
+        registry.installRoutes(routes)
     }
 
     /// Register a single Faber-served `answer` route handler.
     public static func registerRoute(_ route: String, handler: @escaping RouteHandler) {
-        staticRoutes[route] = handler
+        registry.registerRoute(route, handler: handler)
     }
 
     /// Reset installed routes and host hook (useful in unit tests).
     public static func reset() {
-        staticRoutes.removeAll()
-        hostDispatch = nil
+        registry.reset()
     }
 
     /// Host -> Faber entry point: invoke a registered Faber `answer` handler directly.
     @discardableResult
     public static func answer(_ route: String, opener: Any? = nil) throws -> Any? {
-        guard let handler = staticRoutes[route] else {
+        guard let handler = registry.routeHandler(for: route) else {
             throw FaberSermoFault(kind: "unavailable", message: "unsupported ad route: \(route)")
         }
         return try handler(opener)
@@ -111,7 +164,7 @@ public final class FaberSermo {
     /// Faber -> Faber/Host entry point: open a conversation on `route`.
     public static func open(_ route: String, opener: Any? = nil) -> FaberSermo {
         // 1. Static Faber route table (includes `answer` overrides).
-        if let handler = staticRoutes[route] {
+        if let handler = registry.routeHandler(for: route) {
             do {
                 let reply = try handler(opener)
                 if let reply, !((reply as? _FaberOptionalBox)?._faberIsNil ?? false) {
@@ -132,7 +185,7 @@ public final class FaberSermo {
         }
 
         // 3. Host dispatch hook.
-        if let dispatch = hostDispatch {
+        if let dispatch = registry.getHostDispatch() {
             do {
                 let reply = try dispatch(route, opener)
                 if let reply, !((reply as? _FaberOptionalBox)?._faberIsNil ?? false) {

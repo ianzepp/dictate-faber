@@ -24,29 +24,24 @@ const f64 DUCK_FADE_UP = 0.25
 const f64 SPEECH_FLOOR_AMP = 103.6215151404379
 
 # --- Speech voice-activity detection (30 ms frames above -50 dBFS) ---
-
 @ public
 fn voiced_seconds(list<int> samples, int sample_rate) → f64 {
-    let int frame ← (sample_rate * 30) / 1000
+    let int frame ← sample_rate * 30 / 1000
     let int total ← samples.length()
-    if frame ≼ 0 or total ≺ frame {
-        return 0.0
-    }
+    if frame ≼ 0 or total ≺ frame then return 0.0
     let f64 floor_sq ← SPEECH_FLOOR_AMP * SPEECH_FLOOR_AMP * (frame ↦ f64)
     mut int voiced ← 0
     mut int start ← 0
     for ∞ while start + frame ≼ total {
         mut f64 energy ← 0.0
         for exclusive frame let k {
-            let f64 v ← samples[start + k] ↦ f64
+            let f64 v ↤ samples[start + k]
             energy ← energy + v * v
         }
-        if energy ≻ floor_sq {
-            voiced ← voiced + 1
-        }
+        if energy ≻ floor_sq then voiced ↑
         start ← start + frame
     }
-    return ((voiced * frame) ↦ f64) / (sample_rate ↦ f64)
+    return (voiced * frame ↦ f64) / (sample_rate ↦ f64)
 }
 
 @ public
@@ -55,14 +50,13 @@ fn has_speech(list<int> samples, int sample_rate) → bool {
 }
 
 # --- RIFF / WAVE 16-bit PCM mono binary encoder ---
-
 fn byte_of(int value) → u8 {
-    let int masked ← ((value % 256) + 256) % 256
+    let int masked ← (value % 256 + 256) % 256
     return masked ↦ u8 ⊥ 0
 }
 
 fn append_u16_le(mut list<u8> out, int value) → void {
-    let int u ← ((value % 65536) + 65536) % 65536
+    let int u ← (value % 65536 + 65536) % 65536
     out.append(byte_of(u))
     out.append(byte_of(u / 256))
 }
@@ -126,7 +120,6 @@ fn wav_pcm16_mono(list<int> samples, int sample_rate) → list<u8> {
 }
 
 # --- CoreAudio volume ducking math ---
-
 @ public
 fn duck_level(f64 volume) → f64 {
     return volume * DUCK_FACTOR
@@ -134,9 +127,7 @@ fn duck_level(f64 volume) → f64 {
 
 @ public
 fn duck_fade(f64 start, f64 end, f64 elapsed, f64 duration) → f64 {
-    if duration ≼ 0.0 or elapsed ≽ duration {
-        return end
-    }
+    if duration ≼ 0.0 or elapsed ≽ duration then return end
     let f64 clamped ← when elapsed ≺ 0.0 then 0.0 else elapsed
     let f64 progress ← clamped / duration
     return start + (end - start) * progress

@@ -57,9 +57,7 @@ fn new_matcher(list<string> a, list<string> b, bool autojunk) → SequenceMatche
         for from index.keys() let k {
             let list<int> ∪ none pos_opt ← index.get(k)
             if pos_opt ≢ null {
-                if pos_opt.length() ≼ limit {
-                    filtered[k] ← pos_opt
-                }
+                if pos_opt.length() ≼ limit then filtered[k] ← pos_opt
             }
         }
         return SequenceMatcher { a ← a, b ← b, b2j ← filtered }
@@ -76,7 +74,7 @@ fn find_longest(SequenceMatcher m, int alo, int ahi, int blo, int bhi) → SeqMa
     mut list<int> prev_val ← []
     mut list<int> curr_stamp ← []
     mut list<int> curr_val ← []
-    for exclusive b_len let ? {
+    for exclusive b_len {
         prev_stamp.append(-1)
         prev_val.append(0)
         curr_stamp.append(-1)
@@ -88,16 +86,10 @@ fn find_longest(SequenceMatcher m, int alo, int ahi, int blo, int bhi) → SeqMa
         let list<int> ∪ none hits ← m.b2j.get(m.a[i])
         if hits ≢ null {
             for from hits let j {
-                if j ≺ blo {
-                    continue
-                }
-                if j ≽ bhi {
-                    break
-                }
+                if j ≺ blo then continue
+                if j ≽ bhi then break
                 mut int prev_len ← 0
-                if j ≻ 0 and prev_stamp[j - 1] ≡ gen - 1 {
-                    prev_len ← prev_val[j - 1]
-                }
+                if j ≻ 0 and prev_stamp[j - 1] ≡ gen - 1 then prev_len ← prev_val[j - 1]
                 let int size ← prev_len + 1
                 curr_stamp[j] ← gen
                 curr_val[j] ← size
@@ -108,12 +100,8 @@ fn find_longest(SequenceMatcher m, int alo, int ahi, int blo, int bhi) → SeqMa
                 }
             }
             for from hits let j {
-                if j ≺ blo {
-                    continue
-                }
-                if j ≽ bhi {
-                    break
-                }
+                if j ≺ blo then continue
+                if j ≽ bhi then break
                 prev_stamp[j] ← curr_stamp[j]
                 prev_val[j] ← curr_val[j]
             }
@@ -121,12 +109,12 @@ fn find_longest(SequenceMatcher m, int alo, int ahi, int blo, int bhi) → SeqMa
     }
 
     for ∞ while best_a ≻ alo and best_b ≻ blo and m.a[best_a - 1] ≡ m.b[best_b - 1] {
-        best_a ← best_a - 1
-        best_b ← best_b - 1
-        best_size ← best_size + 1
+        best_a ↓
+        best_b ↓
+        best_size ↑
     }
     for ∞ while best_a + best_size ≺ ahi and best_b + best_size ≺ bhi and m.a[best_a + best_size] ≡ m.b[best_b + best_size] {
-        best_size ← best_size + 1
+        best_size ↑
     }
     return SeqMatch { a ← best_a, b ← best_b, size ← best_size }
 }
@@ -139,18 +127,12 @@ fn matching_blocks(SequenceMatcher m) → list<SeqMatch> {
 
     for ∞ while q_head ≺ queue.length() {
         let QueueSpan sp ← queue[q_head]
-        q_head ← q_head + 1
+        q_head ↑
         let SeqMatch hit ← find_longest(m, sp.alo, sp.ahi, sp.blo, sp.bhi)
-        if hit.size ≡ 0 {
-            continue
-        }
+        if hit.size ≡ 0 then continue
         matches.append(hit)
-        if sp.alo ≺ hit.a and sp.blo ≺ hit.b {
-            queue.append(QueueSpan { alo ← sp.alo, ahi ← hit.a, blo ← sp.blo, bhi ← hit.b })
-        }
-        if hit.a + hit.size ≺ sp.ahi and hit.b + hit.size ≺ sp.bhi {
-            queue.append(QueueSpan { alo ← hit.a + hit.size, ahi ← sp.ahi, blo ← hit.b + hit.size, bhi ← sp.bhi })
-        }
+        if sp.alo ≺ hit.a and sp.blo ≺ hit.b then queue.append(QueueSpan { alo ← sp.alo, ahi ← hit.a, blo ← sp.blo, bhi ← hit.b })
+        if hit.a + hit.size ≺ sp.ahi and hit.b + hit.size ≺ sp.bhi then queue.append(QueueSpan { alo ← hit.a + hit.size, ahi ← sp.ahi, blo ← hit.b + hit.size, bhi ← sp.bhi })
     }
 
     # Sort by (a, b) ascending.
@@ -160,9 +142,7 @@ fn matching_blocks(SequenceMatcher m) → list<SeqMatch> {
         for range i + 1 ‥ n let j {
             let SeqMatch x ← matches[j]
             let SeqMatch y ← matches[best]
-            if x.a ≺ y.a or (x.a ≡ y.a and x.b ≺ y.b) {
-                best ← j
-            }
+            if x.a ≺ y.a or (x.a ≡ y.a and x.b ≺ y.b) then best ← j
         }
         if best ≢ i {
             let SeqMatch tmp ← matches[i]
@@ -196,17 +176,15 @@ fn opcodes(SequenceMatcher m) → list<SeqOpcode> {
         mut string tag ← ""
         if i ≺ hit.a and j ≺ hit.b {
             tag ← "replace"
-        } elif i ≺ hit.a {
+        }
+        elif i ≺ hit.a {
             tag ← "delete"
-        } elif j ≺ hit.b {
+        }
+        elif j ≺ hit.b {
             tag ← "insert"
         }
-        if tag.length() ≻ 0 {
-            result.append(SeqOpcode { tag ← tag, i1 ← i, i2 ← hit.a, j1 ← j, j2 ← hit.b })
-        }
-        if hit.size ≻ 0 {
-            result.append(SeqOpcode { tag ← "equal", i1 ← hit.a, i2 ← hit.a + hit.size, j1 ← hit.b, j2 ← hit.b + hit.size })
-        }
+        if tag.length() ≻ 0 then result.append(SeqOpcode { tag ← tag, i1 ← i, i2 ← hit.a, j1 ← j, j2 ← hit.b })
+        if hit.size ≻ 0 then result.append(SeqOpcode { tag ← "equal", i1 ← hit.a, i2 ← hit.a + hit.size, j1 ← hit.b, j2 ← hit.b + hit.size })
         i ← hit.a + hit.size
         j ← hit.b + hit.size
     }
@@ -216,14 +194,12 @@ fn opcodes(SequenceMatcher m) → list<SeqOpcode> {
 @ public
 fn ratio(SequenceMatcher m) → f64 {
     let int total ← m.a.length() + m.b.length()
-    if total ≡ 0 {
-        return 1.0
-    }
+    if total ≡ 0 then return 1.0
     mut int matched ← 0
     for from matching_blocks(m) let hit {
         matched ← matched + hit.size
     }
-    return (2.0 * (matched ↦ f64)) / (total ↦ f64)
+    return 2.0 * (matched ↦ f64) / (total ↦ f64)
 }
 
 @ public

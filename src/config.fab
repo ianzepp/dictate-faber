@@ -41,32 +41,22 @@ class KeyValue {
 }
 
 fn is_bare_key_char(char ch) → bool {
-    return (ch ≽ 'A' and ch ≼ 'Z')
-        or (ch ≽ 'a' and ch ≼ 'z')
-        or (ch ≽ '0' and ch ≼ '9')
-        or ch ≡ '_'
-        or ch ≡ '-'
+    return (ch ≽ 'A' and ch ≼ 'Z') or (ch ≽ 'a' and ch ≼ 'z') or (ch ≽ '0' and ch ≼ '9') or ch ≡ '_' or ch ≡ '-'
 }
 
 fn is_hex_digit(char ch) → bool {
-    return (ch ≽ '0' and ch ≼ '9')
-        or (ch ≽ 'a' and ch ≼ 'f')
-        or (ch ≽ 'A' and ch ≼ 'F')
+    return (ch ≽ '0' and ch ≼ '9') or (ch ≽ 'a' and ch ≼ 'f') or (ch ≽ 'A' and ch ≼ 'F')
 }
 
 fn hex_val(char ch) → int {
-    let int cp ← (ch ↦ u32 via code) ↦ int
-    if ch ≽ '0' and ch ≼ '9' {
-        return cp - 48
-    }
-    if ch ≽ 'a' and ch ≼ 'f' {
-        return 10 + cp - 97
-    }
+    let int cp ↤ ch ↦ u32 via code
+    if ch ≽ '0' and ch ≼ '9' then return cp - 48
+    if ch ≽ 'a' and ch ≼ 'f' then return 10 + cp - 97
     return 10 + cp - 65
 }
 
 fn is_forbidden_control(char ch) → bool {
-    let int cp ← (ch ↦ u32 via code) ↦ int
+    let int cp ↤ ch ↦ u32 via code
     return (cp ≺ 32 and cp ≢ 9) or cp ≡ 127
 }
 
@@ -79,18 +69,20 @@ fn strip_comment(string line) → string {
             out ← out + "§"(ch)
             if quote ≡ «"» and escaped {
                 escaped ← false
-            } elif quote ≡ «"» and ch ≡ '\\' {
+            }
+            elif quote ≡ «"» and ch ≡ '\\' {
                 escaped ← true
-            } elif "§"(ch) ≡ quote {
+            }
+            elif "§"(ch) ≡ quote {
                 quote ← ""
             }
-        } elif ch ≡ '#' {
+        }
+        elif ch ≡ '#' {
             break
-        } else {
+        }
+        else {
             out ← out + "§"(ch)
-            if ch ≡ '"' or ch ≡ '\'' {
-                quote ← "§"(ch)
-            }
+            if ch ≡ '"' or ch ≡ '\'' then quote ← "§"(ch)
         }
     }
     return out
@@ -107,74 +99,67 @@ fn chars_of(string s) → list<char> {
 fn parse_basic_string_full(string text, int line_no) → string ⇥ string {
     let list<char> cs ← chars_of(text)
     let int n ← cs.length()
-    if n ≺ 2 or cs[0] ≢ '"' {
-        throw "line §: expected a quoted string"(line_no)
-    }
-    if text.starts_with(«"""») {
-        throw "line §: multiline strings are unsupported; use a single-line string"(line_no)
-    }
+    if n ≺ 2 or cs[0] ≢ '"' then throw "line §: expected a quoted string"(line_no)
+    if text.starts_with(«"""») then throw "line §: multiline strings are unsupported; use a single-line string"(line_no)
     mut string out ← ""
     mut int i ← 1
     for ∞ while i ≺ n {
         let char ch ← cs[i]
-        i ← i + 1
+        i ↑
         if ch ≡ '"' {
             let string rest ← text[i ‥ n].trim()
-            if rest.length() ≻ 0 {
-                throw "line §: trailing junk after string"(line_no)
-            }
+            if rest.length() ≻ 0 then throw "line §: trailing junk after string"(line_no)
             return out
         }
         if ch ≡ '\\' {
-            if i ≽ n {
-                throw "line §: unterminated escape; multiline strings are unsupported"(line_no)
-            }
+            if i ≽ n then throw "line §: unterminated escape; multiline strings are unsupported"(line_no)
             let char esc ← cs[i]
-            i ← i + 1
+            i ↑
             if esc ≡ 'b' {
-                let char bs ← 8 ↦ char via code ⊥ '?'
+                let char bs ↤ 8 via code ⊥ '?'
                 out ← out + "§"(bs)
-            } elif esc ≡ 't' {
+            }
+            elif esc ≡ 't' {
                 out ← out + "\t"
-            } elif esc ≡ 'n' {
+            }
+            elif esc ≡ 'n' {
                 out ← out + "\n"
-            } elif esc ≡ 'f' {
-                let char ff ← 12 ↦ char via code ⊥ '?'
+            }
+            elif esc ≡ 'f' {
+                let char ff ↤ 12 via code ⊥ '?'
                 out ← out + "§"(ff)
-            } elif esc ≡ 'r' {
+            }
+            elif esc ≡ 'r' {
                 out ← out + "\r"
-            } elif esc ≡ '"' {
+            }
+            elif esc ≡ '"' {
                 out ← out + «"»
-            } elif esc ≡ '\\' {
+            }
+            elif esc ≡ '\\' {
                 out ← out + "\\"
-            } elif esc ≡ 'u' or esc ≡ 'U' {
+            }
+            elif esc ≡ 'u' or esc ≡ 'U' {
                 let int digits ← when esc ≡ 'u' then 4 else 8
-                if i + digits ≻ n {
-                    throw "line §: incomplete Unicode escape"(line_no)
-                }
+                if i + digits ≻ n then throw "line §: incomplete Unicode escape"(line_no)
                 mut int cp ← 0
                 for exclusive digits let k {
                     let char h ← cs[i + k]
-                    if ¬is_hex_digit(h) {
-                        throw "line §: invalid Unicode escape"(line_no)
-                    }
+                    if ¬ is_hex_digit(h) then throw "line §: invalid Unicode escape"(line_no)
                     let int shifted ← cp * 16
                     let int hv ← hex_val(h)
                     cp ← shifted + hv
                 }
                 i ← i + digits
-                if cp ≺ 0 or cp ≻ 1114111 or (cp ≽ 55296 and cp ≼ 57343) {
-                    throw "line §: invalid Unicode scalar in escape"(line_no)
-                }
-                let char decoded ← cp ↦ char via code ⊥ '?'
+                if cp ≺ 0 or cp ≻ 1114111 or (cp ≽ 55296 and cp ≼ 57343) then throw "line §: invalid Unicode scalar in escape"(line_no)
+                let char decoded ↤ cp via code ⊥ '?'
                 out ← out + "§"(decoded)
-            } else {
+            }
+            else {
                 throw "line §: unsupported escape \\§"(line_no, esc)
             }
-        } else {
-            if is_forbidden_control(ch) {
-                throw "line §: control characters must use TOML escapes"(line_no)
-            }
+        }
+        else {
+            if is_forbidden_control(ch) then throw "line §: control characters must use TOML escapes"(line_no)
             out ← out + "§"(ch)
         }
     }
@@ -183,19 +168,11 @@ fn parse_basic_string_full(string text, int line_no) → string ⇥ string {
 
 fn parse_key(string raw, int line_no) → string ⇥ string {
     let string text ← raw.trim()
-    if text.length() ≡ 0 {
-        throw "line §: key is empty"(line_no)
-    }
-    if text.starts_with("'") {
-        throw "line §: single-quoted TOML strings are unsupported; use double quotes"(line_no)
-    }
-    if text.starts_with(«"») {
-        return parse_basic_string_full(text, line_no)
-    }
+    if text.length() ≡ 0 then throw "line §: key is empty"(line_no)
+    if text.starts_with("'") then throw "line §: single-quoted TOML strings are unsupported; use double quotes"(line_no)
+    if text.starts_with(«"») then return parse_basic_string_full(text, line_no)
     for from text let ch {
-        if ¬is_bare_key_char(ch) {
-            throw "line §: bad key §; use a bare key or a quoted key"(line_no, text)
-        }
+        if ¬ is_bare_key_char(ch) then throw "line §: bad key §; use a bare key or a quoted key"(line_no, text)
     }
     return text
 }
@@ -210,14 +187,18 @@ fn split_assignment(string line, int line_no) → KeyValue ⇥ string {
         if quote.length() ≻ 0 {
             if quote ≡ «"» and escaped {
                 escaped ← false
-            } elif quote ≡ «"» and ch ≡ '\\' {
+            }
+            elif quote ≡ «"» and ch ≡ '\\' {
                 escaped ← true
-            } elif "§"(ch) ≡ quote {
+            }
+            elif "§"(ch) ≡ quote {
                 quote ← ""
             }
-        } elif ch ≡ '"' or ch ≡ '\'' {
+        }
+        elif ch ≡ '"' or ch ≡ '\'' {
             quote ← "§"(ch)
-        } elif ch ≡ '=' {
+        }
+        elif ch ≡ '=' {
             let string key_raw ← line[0 ‥ i].trim()
             let string val_raw ← line[i + 1 ‥ n].trim()
             let string key ← parse_key(key_raw, line_no)
@@ -228,73 +209,41 @@ fn split_assignment(string line, int line_no) → KeyValue ⇥ string {
 }
 
 fn looks_like_number(string text) → bool {
-    if text ≡ "inf" or text ≡ "+inf" or text ≡ "-inf" or text ≡ "nan" or text ≡ "+nan" or text ≡ "-nan" {
-        return true
-    }
+    if text ≡ "inf" or text ≡ "+inf" or text ≡ "-inf" or text ≡ "nan" or text ≡ "+nan" or text ≡ "-nan" then return true
     let string cleaned ← text.replace("_", "")
-    let f64 parsed ← cleaned ↦ f64 ⊥ -999999999.0
-    if parsed ≢ -999999999.0 or cleaned ≡ "-999999999.0" {
-        return true
-    }
-    if text.starts_with("0x") or text.starts_with("0o") or text.starts_with("0b") {
-        return text.length() ≻ 2
-    }
+    let f64 parsed ↤ cleaned ⊥ -999999999.0
+    if parsed ≢ -999999999.0 or cleaned ≡ "-999999999.0" then return true
+    if text.starts_with("0x") or text.starts_with("0o") or text.starts_with("0b") then return text.length() ≻ 2
     return false
 }
 
 fn parse_value(string raw, int line_no) → ParsedVal ⇥ string {
     let string text ← raw.trim()
-    if text.length() ≡ 0 {
-        throw "line §: expected a value"(line_no)
-    }
-    if text.starts_with("'") {
-        throw "line §: single-quoted TOML strings are unsupported; use double quotes"(line_no)
-    }
+    if text.length() ≡ 0 then throw "line §: expected a value"(line_no)
+    if text.starts_with("'") then throw "line §: single-quoted TOML strings are unsupported; use double quotes"(line_no)
     if text.starts_with(«"») {
         let string s ← parse_basic_string_full(text, line_no)
         return ParsedVal { kind ← "string", str_val ← s, bool_val ← false, detail ← "" }
     }
-    if text ≡ "true" {
-        return ParsedVal { kind ← "bool", str_val ← "", bool_val ← true, detail ← "" }
-    }
-    if text ≡ "false" {
-        return ParsedVal { kind ← "bool", str_val ← "", bool_val ← false, detail ← "" }
-    }
-    if text.starts_with("[") {
-        return ParsedVal { kind ← "unsupported", str_val ← "", bool_val ← false, detail ← "arrays" }
-    }
-    if text.starts_with("{") {
-        return ParsedVal { kind ← "unsupported", str_val ← "", bool_val ← false, detail ← "inline tables" }
-    }
-    if looks_like_number(text) {
-        return ParsedVal { kind ← "number", str_val ← "", bool_val ← false, detail ← "" }
-    }
+    if text ≡ "true" then return ParsedVal { kind ← "bool", str_val ← "", bool_val ← true, detail ← "" }
+    if text ≡ "false" then return ParsedVal { kind ← "bool", str_val ← "", bool_val ← false, detail ← "" }
+    if text.starts_with("[") then return ParsedVal { kind ← "unsupported", str_val ← "", bool_val ← false, detail ← "arrays" }
+    if text.starts_with("{") then return ParsedVal { kind ← "unsupported", str_val ← "", bool_val ← false, detail ← "inline tables" }
+    if looks_like_number(text) then return ParsedVal { kind ← "number", str_val ← "", bool_val ← false, detail ← "" }
     throw "line §: unsupported bare value; use a quoted string, number, or true/false"(line_no)
 }
 
 fn expect_string(ParsedVal ∪ none val, string label, string fallback) → string ⇥ string {
-    if val ≡ null {
-        return fallback
-    }
-    if val.kind ≡ "string" {
-        return val.str_val
-    }
-    if val.kind ≡ "unsupported" {
-        throw "§ must be a string; § are not supported in Dictate config"(label, val.detail)
-    }
+    if val ≡ null then return fallback
+    if val.kind ≡ "string" then return val.str_val
+    if val.kind ≡ "unsupported" then throw "§ must be a string; § are not supported in Dictate config"(label, val.detail)
     throw "§ must be a string"(label)
 }
 
 fn expect_bool(ParsedVal ∪ none val, string label, bool fallback) → bool ⇥ string {
-    if val ≡ null {
-        return fallback
-    }
-    if val.kind ≡ "bool" {
-        return val.bool_val
-    }
-    if val.kind ≡ "unsupported" {
-        throw "§ must be true or false; § are not supported in Dictate config"(label, val.detail)
-    }
+    if val ≡ null then return fallback
+    if val.kind ≡ "bool" then return val.bool_val
+    if val.kind ≡ "unsupported" then throw "§ must be true or false; § are not supported in Dictate config"(label, val.detail)
     throw "§ must be true or false"(label)
 }
 
@@ -303,42 +252,29 @@ fn is_known_section(string name) → bool {
 }
 
 fn is_known_key(string section, string key) → bool {
-    if section ≡ "speech" {
-        return key ≡ "model" or key ≡ "language"
-    }
-    if section ≡ "cleanup" {
-        return key ≡ "enabled" or key ≡ "model" or key ≡ "url" or key ≡ "name" or key ≡ "reasoning_effort"
-    }
-    if section ≡ "hotkey" {
-        return key ≡ "key" or key ≡ "mode" or key ≡ "lock"
-    }
-    if section ≡ "debug" {
-        return key ≡ "enabled"
-    }
+    if section ≡ "speech" then return key ≡ "model" or key ≡ "language"
+    if section ≡ "cleanup" then return key ≡ "enabled" or key ≡ "model" or key ≡ "url" or key ≡ "name" or key ≡ "reasoning_effort"
+    if section ≡ "hotkey" then return key ≡ "key" or key ≡ "mode" or key ≡ "lock"
+    if section ≡ "debug" then return key ≡ "enabled"
     return section ≡ "replacements"
 }
 
 fn validate_model(string label, string raw, string home) → string ⇥ string {
     let string v ← raw.trim()
-    if v.length() ≡ 0 {
-        throw "§ is empty"(label)
-    }
+    if v.length() ≡ 0 then throw "§ is empty"(label)
     if v.starts_with("/") or v.starts_with("~") or v.starts_with(".") {
         mut string expanded ← v
         if expanded ≡ "~" {
             expanded ← home
-        } elif expanded.starts_with("~/") {
+        }
+        elif expanded.starts_with("~/") {
             expanded ← home + expanded[1 ‥ expanded.length()]
         }
-        if ¬expanded.starts_with("/") {
-            throw "§ path must be absolute or start with ~/"(label)
-        }
+        if ¬ expanded.starts_with("/") then throw "§ path must be absolute or start with ~/"(label)
         return expanded
     }
     let list<string> parts ← v.split("/")
-    if parts.length() ≢ 2 or v.ends_with("/") or v.contains(":") or parts[0].length() ≡ 0 or parts[1].length() ≡ 0 {
-        throw "§ must be a path or a Hugging Face name such as owner/repo"(label)
-    }
+    if parts.length() ≢ 2 or v.ends_with("/") or v.contains(":") or parts[0].length() ≡ 0 or parts[1].length() ≡ 0 then throw "§ must be a path or a Hugging Face name such as owner/repo"(label)
     return v
 }
 
@@ -347,39 +283,25 @@ fn validate_local_url(string label, string raw) → string ⇥ string {
     for ∞ while v.ends_with("/") {
         v ← v[0 ‥ v.length() - 1]
     }
-    if v.contains("?") or v.contains("#") {
-        throw "§ must be a loopback HTTP base URL with a port and no query or fragment"(label)
-    }
-    if v.contains("@") {
-        throw "§ must not carry credentials"(label)
-    }
+    if v.contains("?") or v.contains("#") then throw "§ must be a loopback HTTP base URL with a port and no query or fragment"(label)
+    if v.contains("@") then throw "§ must not carry credentials"(label)
     let string lower ← v.lowercase()
-    if ¬lower.starts_with("http://") {
-        throw "§ must be a loopback HTTP base URL with a port and no query or fragment"(label)
-    }
+    if ¬ lower.starts_with("http://") then throw "§ must be a loopback HTTP base URL with a port and no query or fragment"(label)
     let string after_scheme ← v[7 ‥ v.length()]
     let list<string> slash_parts ← after_scheme.split("/")
     let string authority ← slash_parts[0]
     let list<string> hp ← authority.split(":")
-    if hp.length() ≢ 2 {
-        throw "§ must be a loopback HTTP base URL with a port and no query or fragment"(label)
-    }
+    if hp.length() ≢ 2 then throw "§ must be a loopback HTTP base URL with a port and no query or fragment"(label)
     let string host ← hp[0].lowercase()
-    if host ≢ "127.0.0.1" and host ≢ "localhost" {
-        throw "§ must be a loopback HTTP base URL with a port and no query or fragment"(label)
-    }
-    let int port ← hp[1] ↦ int ⊥ -1
-    if port ≺ 1 or port ≻ 65535 {
-        throw "§ must be a loopback HTTP base URL with a port and no query or fragment"(label)
-    }
+    if host ≢ "127.0.0.1" and host ≢ "localhost" then throw "§ must be a loopback HTTP base URL with a port and no query or fragment"(label)
+    let int port ↤ hp[1] ⊥ -1
+    if port ≺ 1 or port ≻ 65535 then throw "§ must be a loopback HTTP base URL with a port and no query or fragment"(label)
     return v
 }
 
 fn has_whitespace(string s) → bool {
     for from s let ch {
-        if ch ≡ ' ' or ch ≡ '\t' or ch ≡ '\n' or ch ≡ '\r' {
-            return true
-        }
+        if ch ≡ ' ' or ch ≡ '\t' or ch ≡ '\n' or ch ≡ '\r' then return true
     }
     return false
 }
@@ -400,30 +322,16 @@ fn parse_config(string text, string home) → AppConfig ⇥ string {
     for from lines at [idx] let raw_line {
         let int line_no ← idx + 1
         let string line ← strip_comment(raw_line).trim()
-        if line.length() ≡ 0 {
-            continue
-        }
-        if line.starts_with("[[") {
-            throw "line §: array tables are unsupported; use a single [section] table"(line_no)
-        }
+        if line.length() ≡ 0 then continue
+        if line.starts_with("[[") then throw "line §: array tables are unsupported; use a single [section] table"(line_no)
         if line.starts_with("[") {
-            if ¬line.ends_with("]") or line.length() ≺ 3 {
-                throw "line §: bad section header: §"(line_no, line)
-            }
+            if ¬ line.ends_with("]") or line.length() ≺ 3 then throw "line §: bad section header: §"(line_no, line)
             let string body ← line[1 ‥ line.length() - 1].trim()
-            if ¬body.starts_with(«"») and body.contains(".") {
-                throw "line §: dotted table names are unsupported; Dictate sections use one name"(line_no)
-            }
+            if ¬ body.starts_with(«"») and body.contains(".") then throw "line §: dotted table names are unsupported; Dictate sections use one name"(line_no)
             let string name ← parse_key(body, line_no)
-            if name.contains(".") {
-                throw "line §: dotted table names are unsupported; Dictate sections use one name"(line_no)
-            }
-            if ¬is_known_section(name) {
-                throw "line §: unknown section: §"(line_no, name)
-            }
-            if seen_tables.get(name) ≢ null {
-                throw "line §: duplicate table [§]"(line_no, name)
-            }
+            if name.contains(".") then throw "line §: dotted table names are unsupported; Dictate sections use one name"(line_no)
+            if ¬ is_known_section(name) then throw "line §: unknown section: §"(line_no, name)
+            if seen_tables.get(name) ≢ null then throw "line §: duplicate table [§]"(line_no, name)
             seen_tables[name] ← true
             current_table ← name
             continue
@@ -431,103 +339,72 @@ fn parse_config(string text, string home) → AppConfig ⇥ string {
 
         let KeyValue kv ← split_assignment(line, line_no)
         if current_table.length() ≡ 0 {
-            if is_known_section(kv.key) {
-                throw "line §: § must be declared as a [§] table"(line_no, kv.key, kv.key)
-            }
+            if is_known_section(kv.key) then throw "line §: § must be declared as a [§] table"(line_no, kv.key, kv.key)
             throw "line §: unknown section: §"(line_no, kv.key)
         }
-        if current_table ≡ "speech" and kv.key ≡ "port" {
-            throw "line §: speech.port was removed; delete it from config.toml because speech inference now runs in the app"(line_no)
-        }
-        if ¬is_known_key(current_table, kv.key) {
-            throw "line §: unknown key in [§]: §"(line_no, current_table, kv.key)
-        }
+        if current_table ≡ "speech" and kv.key ≡ "port" then throw "line §: speech.port was removed; delete it from config.toml because speech inference now runs in the app"(line_no)
+        if ¬ is_known_key(current_table, kv.key) then throw "line §: unknown key in [§]: §"(line_no, current_table, kv.key)
         let string full_key ← "§.§"(current_table, kv.key)
-        if seen_keys.get(full_key) ≢ null {
-            throw "line §: duplicate key § in [§]"(line_no, kv.key, current_table)
-        }
+        if seen_keys.get(full_key) ≢ null then throw "line §: duplicate key § in [§]"(line_no, kv.key, current_table)
         seen_keys[full_key] ← true
 
         let ParsedVal val ← parse_value(kv.raw_val, line_no)
         if current_table ≡ "replacements" {
-            if kv.key.length() ≡ 0 {
-                throw "line §: replacement key must be a non-empty string"(line_no)
-            }
-            if val.kind ≢ "string" {
-                throw "line §: replacement for '§' must be a string"(line_no, kv.key)
-            }
+            if kv.key.length() ≡ 0 then throw "line §: replacement key must be a non-empty string"(line_no)
+            if val.kind ≢ "string" then throw "line §: replacement for '§' must be a string"(line_no, kv.key)
             replacements.append(Replacement { source ← kv.key, replacement ← val.str_val })
-        } else {
+        }
+        else {
             values[full_key] ← val
         }
     }
 
-    if values.get("speech.model") ≡ null {
-        throw "[speech] missing: model"
-    }
+    if values.get("speech.model") ≡ null then throw "[speech] missing: model"
     let string raw_speech_model ← expect_string(values.get("speech.model"), "speech.model", "")
     let string speech_model ← validate_model("speech.model", raw_speech_model, home)
     let string speech_language ← expect_string(values.get("speech.language"), "speech.language", "en")
-    if speech_language.length() ≡ 0 or speech_language.length() ≻ 8 or has_whitespace(speech_language) {
-        throw "speech.language must be a short code such as en"
-    }
+    if speech_language.length() ≡ 0 or speech_language.length() ≻ 8 or has_whitespace(speech_language) then throw "speech.language must be a short code such as en"
 
     let bool cleanup_enabled ← expect_bool(values.get("cleanup.enabled"), "cleanup.enabled", true)
     mut string cleanup_model ← expect_string(values.get("cleanup.model"), "cleanup.model", "").trim()
     mut string cleanup_url ← expect_string(values.get("cleanup.url"), "cleanup.url", "").trim()
     mut string cleanup_name ← expect_string(values.get("cleanup.name"), "cleanup.name", "").trim()
     let string effort ← expect_string(values.get("cleanup.reasoning_effort"), "cleanup.reasoning_effort", "")
-    if ¬is_valid_effort(effort) {
-        throw «cleanup.reasoning_effort must be one of "", none, minimal, low, medium, high»
-    }
+    if ¬ is_valid_effort(effort) then throw «cleanup.reasoning_effort must be one of "", none, minimal, low, medium, high»
 
-    if ¬cleanup_enabled {
+    if ¬ cleanup_enabled {
         cleanup_model ← ""
         cleanup_url ← ""
         cleanup_name ← ""
-    } elif cleanup_model.length() ≻ 0 and (cleanup_url.length() ≻ 0 or cleanup_name.length() ≻ 0) {
+    }
+    elif cleanup_model.length() ≻ 0 and (cleanup_url.length() ≻ 0 or cleanup_name.length() ≻ 0) {
         throw "[cleanup] takes either model, or url and name, not both"
-    } elif cleanup_model.length() ≻ 0 {
+    }
+    elif cleanup_model.length() ≻ 0 {
         cleanup_model ← validate_model("cleanup.model", cleanup_model, home)
-    } elif cleanup_url.length() ≻ 0 and cleanup_name.length() ≻ 0 {
+    }
+    elif cleanup_url.length() ≻ 0 and cleanup_name.length() ≻ 0 {
         cleanup_url ← validate_local_url("cleanup.url", cleanup_url)
-    } else {
+    }
+    else {
         throw "[cleanup] needs model, or url and name, or enabled = false"
     }
 
     let string hotkey_name ← expect_string(values.get("hotkey.key"), "hotkey.key", "fn")
     let hk.HotkeySpec ∪ none hotkey_spec ← hk.hotkey_named(hotkey_name)
-    if hotkey_spec ≡ null {
-        throw "hotkey.key must be one of fn, right_option, left_option, right_command, left_command, right_control, right_shift"
-    }
+    if hotkey_spec ≡ null then throw "hotkey.key must be one of fn, right_option, left_option, right_command, left_command, right_control, right_shift"
     let string mode ← expect_string(values.get("hotkey.mode"), "hotkey.mode", "hold")
-    if mode ≢ "hold" {
-        throw "hotkey.mode must be hold"
-    }
+    if mode ≢ "hold" then throw "hotkey.mode must be hold"
 
     let string default_lock ← when hotkey_name ≡ "right_option" then "none" else "right_option"
     let string lock_name ← expect_string(values.get("hotkey.lock"), "hotkey.lock", default_lock)
     mut hk.HotkeySpec ∪ none lock_spec ← null
     if lock_name ≢ "none" {
         let hk.HotkeySpec ∪ none candidate ← hk.hotkey_named(lock_name)
-        if candidate ≡ null or lock_name ≡ hotkey_name {
-            throw "hotkey.lock must be none or one of fn, right_option, left_option, right_command, left_command, right_control, right_shift and differ from hotkey.key"
-        }
+        if candidate ≡ null or lock_name ≡ hotkey_name then throw "hotkey.lock must be none or one of fn, right_option, left_option, right_command, left_command, right_control, right_shift and differ from hotkey.key"
         lock_spec ← candidate
     }
 
     let bool debug_enabled ← expect_bool(values.get("debug.enabled"), "debug.enabled", false)
-    return AppConfig {
-        speech_model ← speech_model,
-        speech_language ← speech_language,
-        cleanup_enabled ← cleanup_enabled,
-        cleanup_model ← cleanup_model,
-        cleanup_url ← cleanup_url,
-        cleanup_name ← cleanup_name,
-        cleanup_reasoning_effort ← effort,
-        hotkey ← hotkey_spec,
-        lock_key ← lock_spec,
-        debug_enabled ← debug_enabled,
-        replacements ← replacements
-    }
+    return AppConfig { speech_model ← speech_model, speech_language ← speech_language, cleanup_enabled ← cleanup_enabled, cleanup_model ← cleanup_model, cleanup_url ← cleanup_url, cleanup_name ← cleanup_name, cleanup_reasoning_effort ← effort, hotkey ← hotkey_spec, lock_key ← lock_spec, debug_enabled ← debug_enabled, replacements ← replacements }
 }

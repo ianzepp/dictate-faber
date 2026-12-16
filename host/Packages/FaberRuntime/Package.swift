@@ -15,12 +15,17 @@ import PackageDescription
 
 let package = Package(
     name: "FaberRuntime",
-    // Emitted Swift lowers ordinary `int` arithmetic to `Int128` (macOS 15).
-    // The regex namespace uses Swift's native `Regex`, available since macOS 13;
-    // the package minimum is macOS 15 because of `Int128`. The version-string
-    // form is the same declaration as `.macOS(.v15)`, but `.v15` needs
-    // swift-tools-version 6.0, which older toolchains cannot load.
-    platforms: [.macOS("15.0")],
+    // Emitted Swift lowers ordinary `int` arithmetic to `Int128` (macOS 15,
+    // iOS 18, tvOS 18, watchOS 11, visionOS 2). The regex namespace uses
+    // Swift's native `Regex` (macOS 13 / iOS 16). Version-string forms keep
+    // swift-tools-version 5.9 compatibility while expressing the exact floor.
+    platforms: [
+        .macOS("15.0"),
+        .iOS("18.0"),
+        .tvOS("18.0"),
+        .watchOS("11.0"),
+        .visionOS("2.0"),
+    ],
     products: [
         .library(name: "FaberRuntime", targets: ["FaberRuntime"])
     ],
