@@ -1,0 +1,20 @@
+# Dictate (Faber) config.
+# Compatible with ~/work/ianzepp/dictate config.toml.
+
+[speech]
+model = "mlx-community/whisper-large-v3-turbo-4bit"
+language = "en"
+
+[cleanup]
+enabled = true
+model = "mlx-community/Qwen2.5-1.5B-Instruct-4bit"
+
+[hotkey]
+key = "fn"
+lock = "right_option"
+
+[debug]
+enabled = false
+
+[replacements]
+"faber lang" = "Faberlang"

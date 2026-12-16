@@ -1,0 +1,113 @@
++++ toml
+locale = "en"
+
++++ faber
+# Hold-to-talk modifier key definitions and edge tracker — pure Faber port of Hotkey.swift.
+
+@ public
+const int EDGE_NONE = 0
+
+@ public
+const int EDGE_PRESSED = 1
+
+@ public
+const int EDGE_RELEASED = 2
+
+@ public
+class HotkeySpec {
+    let string name
+    let int key_code
+    let int modifier_bit
+    let int any_side_bit
+}
+
+@ public
+fn hotkey_named(string name) → HotkeySpec ∪ none {
+    if name ≡ "fn" {
+        return HotkeySpec { name ← name, key_code ← 63, modifier_bit ← 8388608, any_side_bit ← 8388608 }
+    } elif name ≡ "right_option" {
+        return HotkeySpec { name ← name, key_code ← 61, modifier_bit ← 64, any_side_bit ← 524288 }
+    } elif name ≡ "left_option" {
+        return HotkeySpec { name ← name, key_code ← 58, modifier_bit ← 32, any_side_bit ← 524288 }
+    } elif name ≡ "right_command" {
+        return HotkeySpec { name ← name, key_code ← 54, modifier_bit ← 16, any_side_bit ← 1048576 }
+    } elif name ≡ "left_command" {
+        return HotkeySpec { name ← name, key_code ← 55, modifier_bit ← 8, any_side_bit ← 1048576 }
+    } elif name ≡ "right_control" {
+        return HotkeySpec { name ← name, key_code ← 62, modifier_bit ← 8192, any_side_bit ← 262144 }
+    } elif name ≡ "right_shift" {
+        return HotkeySpec { name ← name, key_code ← 60, modifier_bit ← 4, any_side_bit ← 131072 }
+    }
+    return null
+}
+
+@ public
+fn flag_is_set(int flags, int bit) → bool {
+    if bit ≼ 0 {
+        return false
+    }
+    return (flags / bit) % 2 ≡ 1
+}
+
+@ public
+class HoldTracker {
+    mut bool holding
+}
+
+@ public
+fn new_hold_tracker() → HoldTracker {
+    return HoldTracker { holding ← false }
+}
+
+fn tracker_update(mut HoldTracker tracker, bool down) → int {
+    if down ≡ tracker.holding {
+        return EDGE_NONE
+    }
+    tracker.holding ← down
+    return when down then EDGE_PRESSED else EDGE_RELEASED
+}
+
+@ public
+fn tracker_handle(mut HoldTracker tracker, int key_code, int flags, HotkeySpec spec) → int {
+    if key_code ≢ spec.key_code {
+        return EDGE_NONE
+    }
+    return tracker_update(mut tracker, flag_is_set(flags, spec.modifier_bit))
+}
+
+@ public
+fn tracker_check(mut HoldTracker tracker, int flags, HotkeySpec spec) → int {
+    if ¬tracker.holding or flag_is_set(flags, spec.any_side_bit) {
+        return EDGE_NONE
+    }
+    return tracker_update(mut tracker, false)
+}
+
+@ public
+fn tracker_reset(mut HoldTracker tracker) → void {
+    tracker.holding ← false
+}
+
+fn capitalize_word(string w) → string {
+    if w.length() ≡ 0 {
+        return ""
+    }
+    let string first ← w[0 ‥ 1].uppercase()
+    if w.length() ≡ 1 {
+        return first
+    }
+    return first + w[1 ‥ w.length()]
+}
+
+@ public
+fn display_name(string name) → string {
+    if name ≡ "fn" {
+        return "Fn"
+    }
+    let list<string> parts ← name.split("_")
+    mut list<string> out ← []
+    for from parts let p {
+        out.append(capitalize_word(p))
+    }
+    return out.join(" ")
+}

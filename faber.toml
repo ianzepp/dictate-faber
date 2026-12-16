@@ -1,0 +1,18 @@
+[package]
+name = "dictate-faber"
+version = "0.1.0"
+edition = "balbus"
+
+[locale]
+locale = "en"
+
+[paths]
+source = "src"
+entry = "main.fab"
+
+[routes]
+apple = "@faberlang/apple"
+dict = "@ianzepp/dictate"
+
+[check]
+complexity-budget = 60

@@ -1,0 +1,362 @@
++++ toml
+locale = "en"
+
++++ faber
+# Apple macOS desktop host contracts (`@faberlang/apple:*`) for Dictate.
+#
+# Exercises AVFoundation, CoreAudio, Speech.framework, CGEvent/NSEvent,
+# ApplicationServices (Accessibility), NSPasteboard, UserDefaults, URLSession,
+# custom AppKit menu views, and floating live-meter HUD overlays.
+
+@ public
+class DefaultsBoolSet {
+    let string key
+    let bool value
+}
+
+@ public
+class TimerStart {
+    let string name
+    let f64 interval_secs
+}
+
+@ public
+class StatusCard {
+    let string style
+    let string title
+    let string detail
+}
+
+@ public
+class MenuState {
+    let list<string> recent
+    let bool two_pass
+}
+
+@ public
+class OverlayReq {
+    let string mode
+    let string text
+}
+
+@ public
+class SpeechConfigReq {
+    let string language
+    let string cleanup_url
+    let string cleanup_name
+    let string cleanup_effort
+    let bool cleanup_enabled
+}
+
+@ public
+class RecognizeReq {
+    let int session
+    let string language
+    let list<u8> wav
+}
+
+@ public
+class ChatMsg {
+    let string role
+    let string content
+}
+
+@ public
+class CleanupHttpReq {
+    let int session
+    let int chunk_index
+    let string url
+    let string model_name
+    let string reasoning_effort
+    let list<ChatMsg> messages
+}
+
+@ public
+class DebugWriteText {
+    let string stamp
+    let string name
+    let string text
+}
+
+@ public
+class DebugWriteBytes {
+    let string stamp
+    let string name
+    let list<u8> data
+}
+
+# --- OS, Foundation & UserDefaults ---
+
+answer 'apple:os/home_dir' () external → string
+answer 'apple:os/env' (string name) external → list<string>
+answer 'apple:os/log' (string msg) external → void
+answer 'apple:fs/read_text' (string path) external → list<string>
+answer 'apple:defaults/get_bool' (string key) external → bool
+answer 'apple:defaults/set_bool' (DefaultsBoolSet req) external → void
+
+# --- Debug trail file output ---
+
+answer 'apple:debug/begin_trail' () external → list<string>
+answer 'apple:debug/write_text' (DebugWriteText req) external → void
+answer 'apple:debug/write_bytes' (DebugWriteBytes req) external → void
+
+# --- TCC Permissions (Accessibility, Microphone, Speech Recognition) ---
+
+answer 'apple:permissions/prompt_accessibility' () external → void
+answer 'apple:permissions/request_microphone' () external → void
+answer 'apple:permissions/request_speech' () external → void
+
+# --- Global Input Monitoring & Modifier State (NSEvent / CGEventSource) ---
+
+answer 'apple:input/arm_modifier_monitor' () external → bool
+answer 'apple:input/modifier_flags' () external → int
+
+# --- AVAudioEngine Capture & CoreAudio Volume Ducking ---
+
+answer 'apple:audio/record_start' () external → list<string>
+answer 'apple:audio/record_stop' () external → list<int>
+answer 'apple:audio/record_cancel' () external → void
+answer 'apple:audio/duck' () external → void
+answer 'apple:audio/restore' () external → void
+answer 'apple:audio/restore_now' () external → void
+
+# --- Clipboard & Synthetic Paste (NSPasteboard + CGEvent Cmd+V) ---
+
+answer 'apple:pasteboard/set_text' (string text) external → void
+answer 'apple:pasteboard/paste' (string text) external → bool
+
+# --- App Lifecycle, Named Timers, Menubar & Floating Overlay ---
+
+answer 'apple:app/set_policy' (string policy) external → void
+answer 'apple:app/start_timer' (TimerStart req) external → void
+answer 'apple:app/stop_timer' (string name) external → void
+answer 'apple:app/quit' () external → void
+
+answer 'apple:macos/menubar/set_symbol' (string symbol) external → void
+answer 'apple:macos/menubar/set_status' (StatusCard card) external → void
+answer 'apple:macos/menubar/set_menu' (MenuState menu) external → void
+answer 'apple:macos/overlay/show' (OverlayReq req) external → void
+answer 'apple:macos/overlay/level' (f64 level) external → void
+answer 'apple:macos/overlay/dismiss' () external → void
+
+# --- On-Device Speech.framework & URLSession Cleanup ---
+
+answer 'apple:speech/configure' (SpeechConfigReq req) external → void
+answer 'apple:speech/request_status' () external → void
+answer 'apple:speech/recognize' (RecognizeReq req) external → void
+answer 'apple:speech/cancel' () external → void
+answer 'apple:http/cleanup_complete' (CleanupHttpReq req) external → void
+
+# --- Ergonomic wrappers ---
+
+@ public
+fn home_dir() → string {
+    return call 'apple:os/home_dir' ↦ string ⊥ ""
+}
+
+@ public
+fn env(string name) → string ∪ none {
+    let list<string> box ← call 'apple:os/env' (name) ↦ list<string> ⊥ []
+    return box.get(0)
+}
+
+@ public
+fn log(string msg) → void {
+    do { return call 'apple:os/log' (msg) ↦ void } catch err {}
+}
+
+@ public
+fn read_text(string path) → string ∪ none {
+    let list<string> box ← call 'apple:fs/read_text' (path) ↦ list<string> ⊥ []
+    return box.get(0)
+}
+
+@ public
+fn defaults_get_bool(string key) → bool {
+    return call 'apple:defaults/get_bool' (key) ↦ bool ⊥ false
+}
+
+@ public
+fn defaults_set_bool(string key, bool value) → void {
+    let DefaultsBoolSet req ← DefaultsBoolSet { key ← key, value ← value }
+    do { return call 'apple:defaults/set_bool' (req) ↦ void } catch err {}
+}
+
+@ public
+fn debug_begin_trail() → string ∪ none {
+    let list<string> box ← call 'apple:debug/begin_trail' ↦ list<string> ⊥ []
+    return box.get(0)
+}
+
+@ public
+fn debug_write_text(string stamp, string name, string text) → void {
+    let DebugWriteText req ← DebugWriteText { stamp ← stamp, name ← name, text ← text }
+    do { return call 'apple:debug/write_text' (req) ↦ void } catch err {}
+}
+
+@ public
+fn debug_write_bytes(string stamp, string name, list<u8> data) → void {
+    let DebugWriteBytes req ← DebugWriteBytes { stamp ← stamp, name ← name, data ← data }
+    do { return call 'apple:debug/write_bytes' (req) ↦ void } catch err {}
+}
+
+@ public
+fn prompt_accessibility() → void {
+    do { return call 'apple:permissions/prompt_accessibility' ↦ void } catch err {}
+}
+
+@ public
+fn request_microphone() → void {
+    do { return call 'apple:permissions/request_microphone' ↦ void } catch err {}
+}
+
+@ public
+fn request_speech() → void {
+    do { return call 'apple:permissions/request_speech' ↦ void } catch err {}
+}
+
+@ public
+fn arm_modifier_monitor() → bool {
+    return call 'apple:input/arm_modifier_monitor' ↦ bool ⊥ false
+}
+
+@ public
+fn modifier_flags() → int {
+    return call 'apple:input/modifier_flags' ↦ int ⊥ 0
+}
+
+@ public
+fn audio_record_start() → string ∪ none {
+    let list<string> err_box ← call 'apple:audio/record_start' ↦ list<string> ⊥ []
+    return err_box.get(0)
+}
+
+@ public
+fn audio_record_stop() → list<int> {
+    return call 'apple:audio/record_stop' ↦ list<int> ⊥ []
+}
+
+@ public
+fn audio_record_cancel() → void {
+    do { return call 'apple:audio/record_cancel' ↦ void } catch err {}
+}
+
+@ public
+fn audio_duck() → void {
+    do { return call 'apple:audio/duck' ↦ void } catch err {}
+}
+
+@ public
+fn audio_restore() → void {
+    do { return call 'apple:audio/restore' ↦ void } catch err {}
+}
+
+@ public
+fn audio_restore_now() → void {
+    do { return call 'apple:audio/restore_now' ↦ void } catch err {}
+}
+
+@ public
+fn pasteboard_set_text(string text) → void {
+    do { return call 'apple:pasteboard/set_text' (text) ↦ void } catch err {}
+}
+
+@ public
+fn pasteboard_paste(string text) → bool {
+    return call 'apple:pasteboard/paste' (text) ↦ bool ⊥ false
+}
+
+@ public
+fn set_policy(string policy) → void {
+    do { return call 'apple:app/set_policy' (policy) ↦ void } catch err {}
+}
+
+@ public
+fn start_timer(string name, f64 interval_secs) → void {
+    let TimerStart req ← TimerStart { name ← name, interval_secs ← interval_secs }
+    do { return call 'apple:app/start_timer' (req) ↦ void } catch err {}
+}
+
+@ public
+fn stop_timer(string name) → void {
+    do { return call 'apple:app/stop_timer' (name) ↦ void } catch err {}
+}
+
+@ public
+fn quit() → void {
+    do { return call 'apple:app/quit' ↦ void } catch err {}
+}
+
+@ public
+fn set_symbol(string symbol) → void {
+    do { return call 'apple:macos/menubar/set_symbol' (symbol) ↦ void } catch err {}
+}
+
+@ public
+fn set_status(string style, string title, string detail) → void {
+    let StatusCard card ← StatusCard { style ← style, title ← title, detail ← detail }
+    do { return call 'apple:macos/menubar/set_status' (card) ↦ void } catch err {}
+}
+
+@ public
+fn set_menu(list<string> recent, bool two_pass) → void {
+    let MenuState menu ← MenuState { recent ← recent, two_pass ← two_pass }
+    do { return call 'apple:macos/menubar/set_menu' (menu) ↦ void } catch err {}
+}
+
+@ public
+fn overlay_show(string mode, string text) → void {
+    let OverlayReq req ← OverlayReq { mode ← mode, text ← text }
+    do { return call 'apple:macos/overlay/show' (req) ↦ void } catch err {}
+}
+
+@ public
+fn overlay_level(f64 level) → void {
+    do { return call 'apple:macos/overlay/level' (level) ↦ void } catch err {}
+}
+
+@ public
+fn overlay_dismiss() → void {
+    do { return call 'apple:macos/overlay/dismiss' ↦ void } catch err {}
+}
+
+@ public
+fn speech_configure(string language, string cleanup_url, string cleanup_name, string cleanup_effort, bool cleanup_enabled) → void {
+    let SpeechConfigReq req ← SpeechConfigReq {
+        language ← language,
+        cleanup_url ← cleanup_url,
+        cleanup_name ← cleanup_name,
+        cleanup_effort ← cleanup_effort,
+        cleanup_enabled ← cleanup_enabled
+    }
+    do { return call 'apple:speech/configure' (req) ↦ void } catch err {}
+}
+
+@ public
+fn speech_request_status() → void {
+    do { return call 'apple:speech/request_status' ↦ void } catch err {}
+}
+
+@ public
+fn speech_recognize(int session, string language, list<u8> wav) → void {
+    let RecognizeReq req ← RecognizeReq { session ← session, language ← language, wav ← wav }
+    do { return call 'apple:speech/recognize' (req) ↦ void } catch err {}
+}
+
+@ public
+fn speech_cancel() → void {
+    do { return call 'apple:speech/cancel' ↦ void } catch err {}
+}
+
+@ public
+fn http_cleanup_complete(int session, int chunk_index, string url, string model_name, string reasoning_effort, list<ChatMsg> messages) → void {
+    let CleanupHttpReq req ← CleanupHttpReq {
+        session ← session,
+        chunk_index ← chunk_index,
+        url ← url,
+        model_name ← model_name,
+        reasoning_effort ← reasoning_effort,
+        messages ← messages
+    }
+    do { return call 'apple:http/cleanup_complete' (req) ↦ void } catch err {}
+}

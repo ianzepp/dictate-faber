@@ -1,0 +1,241 @@
++++ toml
+locale = "en"
+
++++ faber
+# Python difflib SequenceMatcher (including popular-element autojunk filtering)
+# — pure Faber port of SequenceMatcher.swift.
+
+@ public
+class SeqMatch {
+    mut int a
+    mut int b
+    mut int size
+}
+
+@ public
+class SeqOpcode {
+    let string tag
+    let int i1
+    let int i2
+    let int j1
+    let int j2
+}
+
+class QueueSpan {
+    let int alo
+    let int ahi
+    let int blo
+    let int bhi
+}
+
+@ public
+class SequenceMatcher {
+    let list<string> a
+    let list<string> b
+    let map<string, list<int>> b2j
+}
+
+@ public
+fn new_matcher(list<string> a, list<string> b, bool autojunk) → SequenceMatcher {
+    mut map<string, list<int>> index ← {}
+    let int n ← b.length()
+    for exclusive n let i {
+        let string elem ← b[i]
+        let list<int> ∪ none existing ← index.get(elem)
+        mut list<int> positions ← []
+        if existing ≢ null {
+            for from existing let pos {
+                positions.append(pos)
+            }
+        }
+        positions.append(i)
+        index[elem] ← positions
+    }
+    if autojunk and n ≽ 200 {
+        let int limit ← n / 100 + 1
+        mut map<string, list<int>> filtered ← {}
+        for from index.keys() let k {
+            let list<int> ∪ none pos_opt ← index.get(k)
+            if pos_opt ≢ null {
+                if pos_opt.length() ≼ limit {
+                    filtered[k] ← pos_opt
+                }
+            }
+        }
+        return SequenceMatcher { a ← a, b ← b, b2j ← filtered }
+    }
+    return SequenceMatcher { a ← a, b ← b, b2j ← index }
+}
+
+fn find_longest(SequenceMatcher m, int alo, int ahi, int blo, int bhi) → SeqMatch {
+    mut int best_a ← alo
+    mut int best_b ← blo
+    mut int best_size ← 0
+    let int b_len ← m.b.length()
+    mut list<int> prev_stamp ← []
+    mut list<int> prev_val ← []
+    mut list<int> curr_stamp ← []
+    mut list<int> curr_val ← []
+    for exclusive b_len let ? {
+        prev_stamp.append(-1)
+        prev_val.append(0)
+        curr_stamp.append(-1)
+        curr_val.append(0)
+    }
+
+    for range alo ‥ ahi let i {
+        let int gen ← i - alo + 1
+        let list<int> ∪ none hits ← m.b2j.get(m.a[i])
+        if hits ≢ null {
+            for from hits let j {
+                if j ≺ blo {
+                    continue
+                }
+                if j ≽ bhi {
+                    break
+                }
+                mut int prev_len ← 0
+                if j ≻ 0 and prev_stamp[j - 1] ≡ gen - 1 {
+                    prev_len ← prev_val[j - 1]
+                }
+                let int size ← prev_len + 1
+                curr_stamp[j] ← gen
+                curr_val[j] ← size
+                if size ≻ best_size {
+                    best_a ← i - size + 1
+                    best_b ← j - size + 1
+                    best_size ← size
+                }
+            }
+            for from hits let j {
+                if j ≺ blo {
+                    continue
+                }
+                if j ≽ bhi {
+                    break
+                }
+                prev_stamp[j] ← curr_stamp[j]
+                prev_val[j] ← curr_val[j]
+            }
+        }
+    }
+
+    for ∞ while best_a ≻ alo and best_b ≻ blo and m.a[best_a - 1] ≡ m.b[best_b - 1] {
+        best_a ← best_a - 1
+        best_b ← best_b - 1
+        best_size ← best_size + 1
+    }
+    for ∞ while best_a + best_size ≺ ahi and best_b + best_size ≺ bhi and m.a[best_a + best_size] ≡ m.b[best_b + best_size] {
+        best_size ← best_size + 1
+    }
+    return SeqMatch { a ← best_a, b ← best_b, size ← best_size }
+}
+
+@ public
+fn matching_blocks(SequenceMatcher m) → list<SeqMatch> {
+    mut list<QueueSpan> queue ← [QueueSpan { alo ← 0, ahi ← m.a.length(), blo ← 0, bhi ← m.b.length() }]
+    mut int q_head ← 0
+    mut list<SeqMatch> matches ← []
+
+    for ∞ while q_head ≺ queue.length() {
+        let QueueSpan sp ← queue[q_head]
+        q_head ← q_head + 1
+        let SeqMatch hit ← find_longest(m, sp.alo, sp.ahi, sp.blo, sp.bhi)
+        if hit.size ≡ 0 {
+            continue
+        }
+        matches.append(hit)
+        if sp.alo ≺ hit.a and sp.blo ≺ hit.b {
+            queue.append(QueueSpan { alo ← sp.alo, ahi ← hit.a, blo ← sp.blo, bhi ← hit.b })
+        }
+        if hit.a + hit.size ≺ sp.ahi and hit.b + hit.size ≺ sp.bhi {
+            queue.append(QueueSpan { alo ← hit.a + hit.size, ahi ← sp.ahi, blo ← hit.b + hit.size, bhi ← sp.bhi })
+        }
+    }
+
+    # Sort by (a, b) ascending.
+    let int n ← matches.length()
+    for exclusive n let i {
+        mut int best ← i
+        for range i + 1 ‥ n let j {
+            let SeqMatch x ← matches[j]
+            let SeqMatch y ← matches[best]
+            if x.a ≺ y.a or (x.a ≡ y.a and x.b ≺ y.b) {
+                best ← j
+            }
+        }
+        if best ≢ i {
+            let SeqMatch tmp ← matches[i]
+            matches[i] ← matches[best]
+            matches[best] ← tmp
+        }
+    }
+
+    mut list<SeqMatch> collapsed ← []
+    for from matches let hit {
+        let int cn ← collapsed.length()
+        if cn ≻ 0 {
+            let SeqMatch prev ← collapsed[cn - 1]
+            if prev.a + prev.size ≡ hit.a and prev.b + prev.size ≡ hit.b {
+                collapsed[cn - 1] ← SeqMatch { a ← prev.a, b ← prev.b, size ← prev.size + hit.size }
+                continue
+            }
+        }
+        collapsed.append(hit)
+    }
+    collapsed.append(SeqMatch { a ← m.a.length(), b ← m.b.length(), size ← 0 })
+    return collapsed
+}
+
+@ public
+fn opcodes(SequenceMatcher m) → list<SeqOpcode> {
+    mut int i ← 0
+    mut int j ← 0
+    mut list<SeqOpcode> result ← []
+    for from matching_blocks(m) let hit {
+        mut string tag ← ""
+        if i ≺ hit.a and j ≺ hit.b {
+            tag ← "replace"
+        } elif i ≺ hit.a {
+            tag ← "delete"
+        } elif j ≺ hit.b {
+            tag ← "insert"
+        }
+        if tag.length() ≻ 0 {
+            result.append(SeqOpcode { tag ← tag, i1 ← i, i2 ← hit.a, j1 ← j, j2 ← hit.b })
+        }
+        if hit.size ≻ 0 {
+            result.append(SeqOpcode { tag ← "equal", i1 ← hit.a, i2 ← hit.a + hit.size, j1 ← hit.b, j2 ← hit.b + hit.size })
+        }
+        i ← hit.a + hit.size
+        j ← hit.b + hit.size
+    }
+    return result
+}
+
+@ public
+fn ratio(SequenceMatcher m) → f64 {
+    let int total ← m.a.length() + m.b.length()
+    if total ≡ 0 {
+        return 1.0
+    }
+    mut int matched ← 0
+    for from matching_blocks(m) let hit {
+        matched ← matched + hit.size
+    }
+    return (2.0 * (matched ↦ f64)) / (total ↦ f64)
+}
+
+@ public
+fn char_ratio(string left, string right) → f64 {
+    mut list<string> a ← []
+    for from left let ch {
+        a.append("§"(ch))
+    }
+    mut list<string> b ← []
+    for from right let ch {
+        b.append("§"(ch))
+    }
+    let SequenceMatcher m ← new_matcher(a, b, true)
+    return ratio(m)
+}
